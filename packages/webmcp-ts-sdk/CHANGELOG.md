@@ -1,5 +1,18 @@
 # @mcp-b/webmcp-ts-sdk
 
+## 7.1.0
+
+### Minor Changes
+
+- 3921f78: Update `@w3c/webmcp-polyfill` and `webmcp-types` to 0.2.1 for the draft's
+  `modelContext.waitForToolsUntil(promise)`. `BrowserMcpServer` forwards it to the underlying
+  context.
+
+### Patch Changes
+
+- Updated dependencies [3921f78]
+  - @mcp-b/webmcp-polyfill@7.1.0
+
 ## 7.0.0
 
 ### Major Changes
