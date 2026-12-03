@@ -101,7 +101,9 @@ type NativeToolDictionary = Pick<WebMCP.ModelContextTool, 'name' | 'description'
 
 /** A native context that accepts registrations and lists nothing unless overridden. */
 function createNativeContext(
-  overrides: Partial<Pick<ModelContext, 'registerTool' | 'getTools' | 'executeTool'>> = {}
+  overrides: Partial<
+    Pick<ModelContext, 'registerTool' | 'getTools' | 'executeTool' | 'waitForToolsUntil'>
+  > = {}
 ): ModelContext {
   return Object.assign(new EventTarget(), {
     ontoolchange: null,
@@ -112,6 +114,7 @@ function createNativeContext(
     executeTool: async () => {
       throw new Error('Unexpected native execution');
     },
+    waitForToolsUntil: () => {},
     ...overrides,
   });
 }
@@ -854,6 +857,17 @@ describe('BrowserMcpServer', () => {
     const client = await connectClient(server);
     await client.callTool({ name: 'descendant', arguments: {} });
     expect(executeTool).toHaveBeenCalledWith(tools[1], {}, expect.any(Object));
+  });
+
+  it('forwards waitForToolsUntil to the native context', () => {
+    const waitForToolsUntil = vi.fn();
+    const server = createServer('wait-server', {
+      native: createNativeContext({ waitForToolsUntil }),
+    });
+    const ready = Promise.resolve();
+
+    server.waitForToolsUntil(ready);
+    expect(waitForToolsUntil).toHaveBeenCalledWith(ready);
   });
 
   it('mirrors tools that report window instead of source, as Chrome before 160 does', async () => {

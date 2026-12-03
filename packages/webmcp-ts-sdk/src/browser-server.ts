@@ -656,6 +656,12 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
     return this.native.executeTool(...args);
   }
 
+  waitForToolsUntil(promise: Promise<unknown>): void {
+    if (this.closed) throw createInvalidStateError('BrowserMcpServer is closed');
+    if (!this.native) throw createInvalidStateError('BrowserMcpServer has no WebMCP context');
+    this.native.waitForToolsUntil(promise);
+  }
+
   /**
    * Re-evaluate which registered tools may appear on the wire.
    *
