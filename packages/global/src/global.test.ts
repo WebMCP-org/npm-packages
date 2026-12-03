@@ -73,6 +73,7 @@ function createNativeModelContextStub(overrides: Partial<ModelContext> = {}): Mo
       executeTool: async () => {
         throw new Error('Unexpected native execution');
       },
+      waitForToolsUntil: () => {},
     },
     overrides
   );
