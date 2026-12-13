@@ -413,8 +413,8 @@ importers:
         specifier: ^21.2.27
         version: 21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.1
+        version: 0.2.1
       rxjs:
         specifier: ^7.8.0
         version: 7.8.2
@@ -424,7 +424,7 @@ importers:
     devDependencies:
       '@angular/build':
         specifier: ^21.2.32
-        version: 21.2.32(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@26.6.12)(chokidar@5.0.0)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(tailwindcss@4.3.5)(tslib@2.9.1)(tsx@4.23.15)(typescript@5.9.3)(vitest@5.1.2)(yaml@2.9.1)
+        version: 21.2.32(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@26.6.12)(chokidar@5.0.0)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(tailwindcss@4.3.5)(tslib@2.9.1)(tsx@4.23.15)(typescript@5.9.3)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(yaml@2.9.1)))(yaml@2.9.1)
       '@angular/cli':
         specifier: ^21.2.32
         version: 21.2.32(@types/node@26.6.12)(chokidar@5.0.0)
@@ -438,8 +438,8 @@ importers:
   examples/frameworks/astro:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.1
+        version: 0.2.1
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(yaml@2.9.1)
@@ -447,8 +447,8 @@ importers:
   examples/frameworks/nextjs:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.1
+        version: 0.2.1
       next:
         specifier: 16.5.1
         version: 16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.97.3)
@@ -475,8 +475,8 @@ importers:
   examples/frameworks/react:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.1
+        version: 0.2.1
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -506,8 +506,8 @@ importers:
   examples/frameworks/svelte:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.1
+        version: 0.2.1
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^6.2.1
@@ -531,8 +531,8 @@ importers:
   examples/frameworks/vanilla:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.1
+        version: 0.2.1
     devDependencies:
       typescript:
         specifier: ~5.9.3
@@ -544,8 +544,8 @@ importers:
   examples/frameworks/vue:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.1
+        version: 0.2.1
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -895,8 +895,8 @@ importers:
   packages/webmcp-polyfill:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: 0.2.2
-        version: 0.2.2
+        specifier: 0.2.1
+        version: 0.2.1
       webmcp-types:
         specifier: 0.2.1
         version: 0.2.1
@@ -6004,8 +6004,8 @@ packages:
       vue:
         optional: true
 
-  '@w3c/webmcp-polyfill@0.2.2':
-    resolution: {integrity: sha512-mlhBFVDF78JQmcuRcBe7MzCZcKmtrvA+IsPHv3KJGEzHD8PAZBBuE1LMDWhdDFy2uag1wT2mv7kAHxVjxhueYQ==}
+  '@w3c/webmcp-polyfill@0.2.1':
+    resolution: {integrity: sha512-CDgJroPdTACNmMq5FJp9iMR775tsU2YT4EOI7pIOErpzONtFVdyhij8aKUWs5u89xhdBn0aQUPOTaNmP4aahog==}
 
   '@x0k/json-schema-merge@1.1.1':
     resolution: {integrity: sha512-m/h+8EsppgHWI1gNhwCo2KsV1tmAPCnXkKUqxdWK/TrxIqPKhT6+zWkd14YNfUIyqJ6aORPPK6QjxXE2NiJdkA==}
@@ -9617,7 +9617,7 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@angular/build@21.2.32(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@26.6.12)(chokidar@5.0.0)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(tailwindcss@4.3.5)(tslib@2.9.1)(tsx@4.23.15)(typescript@5.9.3)(vitest@5.1.2)(yaml@2.9.1)':
+  '@angular/build@21.2.32(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@26.6.12)(chokidar@5.0.0)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(tailwindcss@4.3.5)(tslib@2.9.1)(tsx@4.23.15)(typescript@5.9.3)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(yaml@2.9.1)))(yaml@2.9.1)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2102.32(chokidar@5.0.0)
@@ -14103,7 +14103,7 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.15(@testing-library/dom@10.4.2)
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
@@ -14157,7 +14157,7 @@ snapshots:
   '@vitest/browser@5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(yaml@2.9.1))
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vitest/utils': 5.1.2
       magic-string: 1.4.5
@@ -14531,7 +14531,7 @@ snapshots:
       typescript: 5.9.3
       vue: 3.5.47(typescript@5.9.3)
 
-  '@w3c/webmcp-polyfill@0.2.2':
+  '@w3c/webmcp-polyfill@0.2.1':
     dependencies:
       webmcp-types: 0.2.1
 
