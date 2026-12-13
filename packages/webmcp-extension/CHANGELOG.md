@@ -1,5 +1,13 @@
 # @mcp-b/webmcp-extension
 
+## 7.1.0
+
+### Patch Changes
+
+- 9471c84: Update the MCP SDK to 2.5.0.
+- Updated dependencies [9471c84]
+  - @mcp-b/transports@7.1.0
+
 ## 7.0.0
 
 ### Patch Changes

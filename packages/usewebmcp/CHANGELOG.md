@@ -1,5 +1,13 @@
 # usewebmcp
 
+## 7.1.0
+
+### Patch Changes
+
+- 3921f78: Update `@w3c/webmcp-polyfill` and `webmcp-types` to 0.2.1 for the draft's
+  `modelContext.waitForToolsUntil(promise)`. `BrowserMcpServer` forwards it to the underlying
+  context.
+
 ## 7.0.0
 
 ### Patch Changes

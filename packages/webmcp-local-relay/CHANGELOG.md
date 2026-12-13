@@ -1,5 +1,14 @@
 # @mcp-b/webmcp-local-relay
 
+## 7.1.0
+
+### Patch Changes
+
+- 9471c84: Update the MCP SDK to 2.5.0.
+- 93850e4: The relay no longer drops `untrustedContentHint` and `consequentialHint` from page tools. Both
+  stay in the tool's annotations and in `webmcp_list_tools` output, and a tool with
+  `consequentialHint: true` is also reported with MCP's `destructiveHint: true`.
+
 ## 7.0.0
 
 ### Patch Changes
