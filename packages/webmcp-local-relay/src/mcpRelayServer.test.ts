@@ -729,6 +729,55 @@ describe('LocalRelayMcpServer', () => {
     await cleanup();
   });
 
+  it('keeps WebMCP hints and reports a consequential tool as destructive', async () => {
+    const { bridge, client, cleanup } = await createConnectedRelay();
+    const ws = await connectBrowser(bridge, {
+      tabId: 'tab-hints',
+      url: 'https://example.com',
+      tools: [],
+    });
+    const listItems = { readOnlyHint: true, untrustedContentHint: true, consequentialHint: false };
+    const archiveItem = {
+      readOnlyHint: false,
+      untrustedContentHint: false,
+      consequentialHint: true,
+    };
+    ws.send(
+      JSON.stringify({
+        type: 'tools/changed',
+        tools: [
+          { name: 'list_items', annotations: listItems },
+          { name: 'archive_item', annotations: archiveItem },
+        ],
+      })
+    );
+    await waitFor(() => (bridge.registry.listTools().length === 2 ? true : undefined));
+    const [archive, list] = bridge.registry
+      .listTools()
+      .sort((a, b) => a.name.localeCompare(b.name));
+    if (!archive || !list) throw new Error('Both tools should be registered');
+
+    // The SDK client drops annotation keys MCP does not define, so the page's hints are
+    // checked where the relay reports them itself.
+    expect((await waitForClientTool(client, archive.name)).annotations).toEqual({
+      readOnlyHint: false,
+      destructiveHint: true,
+    });
+    expect((await waitForClientTool(client, list.name)).annotations).toEqual({
+      readOnlyHint: true,
+    });
+    const listed = await client.callTool({ name: 'webmcp_list_tools', arguments: {} });
+    expect(listed.structuredContent).toMatchObject({
+      tools: expect.arrayContaining([
+        expect.objectContaining({ name: archive.name, annotations: archiveItem }),
+        expect.objectContaining({ name: list.name, annotations: listItems }),
+      ]),
+    });
+
+    ws.close();
+    await cleanup();
+  });
+
   it('preserves dynamic tool icons and metadata', async () => {
     const { bridge, client, cleanup } = await createConnectedRelay();
 

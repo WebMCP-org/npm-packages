@@ -12,6 +12,8 @@ import { z } from 'zod/v4';
  */
 export const NormalizedToolSchema = ToolSchema.extend({
   name: ToolSchema.shape.name.min(1),
+  // Loose, so WebMCP hints MCP does not define (untrustedContentHint, consequentialHint) survive.
+  annotations: ToolAnnotationsSchema.loose().optional(),
 });
 
 /**

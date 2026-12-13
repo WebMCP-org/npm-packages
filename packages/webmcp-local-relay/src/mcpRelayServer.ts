@@ -489,7 +489,13 @@ export class LocalRelayMcpServer {
     } = { description: this.dynamicToolDescription(tool), inputSchema };
     if (tool.title !== undefined) registration.title = tool.title;
     if (outputSchema) registration.outputSchema = outputSchema;
-    if (tool.annotations) registration.annotations = tool.annotations;
+    if (tool.annotations) {
+      // MCP clients do not read WebMCP's consequentialHint; destructiveHint is the nearest hint they do.
+      registration.annotations =
+        tool.annotations.consequentialHint === true
+          ? { destructiveHint: true, ...tool.annotations }
+          : tool.annotations;
+    }
     if (tool.icons) registration.icons = tool.icons;
     if (tool._meta) registration._meta = tool._meta;
     return this.mcpServer.registerTool(tool.name, registration, (args: RelayInvokeArgs, context) =>
