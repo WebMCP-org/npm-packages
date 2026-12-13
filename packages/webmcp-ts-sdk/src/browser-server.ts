@@ -394,8 +394,15 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
     const normalized = normalizeInputSchema(tool.inputSchema);
     options.signal?.throwIfAborted();
     const callback = tool.execute;
-    const execute: ModelContextTool<WebMcpToolInput>['execute'] = (args, options) =>
-      withAbortSignal(() => callback(args, options), options.signal);
+    const execute: ModelContextTool<WebMcpToolInput>['execute'] = (
+      args,
+      options: Partial<WebMCP.ToolExecuteCallbackOptions> | undefined
+    ) => {
+      // Native WebMCP before Chrome 155 passes no options; the callback then gets a signal
+      // that never aborts.
+      const signal = options?.signal ?? new AbortController().signal;
+      return withAbortSignal(() => callback(args, { ...options, signal }), signal);
+    };
     const controller = new AbortController();
     // An unparsable entry reaches the context, which rejects it with its own error.
     const exposedOrigins = options.exposedTo?.map((origin) => URL.parse(origin)?.origin ?? origin);
@@ -514,8 +521,17 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
       if (
         nextTools.has(tool.name) ||
         this.pendingTools.has(tool.name) ||
-        this.removingNativeTools.has(tool.name)
+        this.removingNativeTools.has(tool.name) ||
+        // This server's own registration already serves the name.
+        (this.tools.has(tool.name) && !this.nativeBackfilledTools.has(tool.name))
       ) {
+        continue;
+      }
+      // Native WebMCP before Chrome 155 reports schemas as JSON strings and takes string input.
+      if (typeof tool.inputSchema === 'string') {
+        console.warn(
+          `[BrowserMcpServer] Native tool "${tool.name}" was not exposed over MCP because this browser's WebMCP predates Chrome 155.`
+        );
         continue;
       }
       // Detach the schema from the page; a value that cannot cross JSON stays undefined.

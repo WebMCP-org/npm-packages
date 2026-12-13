@@ -140,6 +140,14 @@ function windowTool(name: string, owner: Window): RegisteredTool {
   return { ...tool, window: owner } as RegisteredTool;
 }
 
+/** A tool as Chrome before 155 reports it, with its schema as a JSON string. */
+function serializedSchemaTool(name: string): RegisteredTool {
+  return Object.assign(registeredTool(name), { inputSchema: '{"type":"object"}' });
+}
+
+/** How Chrome before 155 runs a tool: with the input alone. */
+type LegacyExecute = (input: WebMcpToolInput) => Promise<string>;
+
 /** The browser runner frames this document; `parent` is replaceable, `top` is not. */
 function asTopLevelWindow(): void {
   const descriptor = Object.getOwnPropertyDescriptor(window, 'parent');
@@ -1099,6 +1107,32 @@ describe('BrowserMcpServer', () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('array_schema_tool'));
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('unserializable_schema_tool'));
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('input schema is malformed'));
+  });
+
+  it('keeps its own tools working on native WebMCP that predates Chrome 155', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let legacyExecute: LegacyExecute | undefined;
+    const server = createServer('legacy-native-server', {
+      native: createNativeContext({
+        registerTool: async (tool: { execute: unknown }) => {
+          // SAFETY: the server mirrors a function, which these browsers call without options.
+          legacyExecute = tool.execute as LegacyExecute;
+        },
+        getTools: async () => [serializedSchemaTool('own_tool'), serializedSchemaTool('page_tool')],
+      }),
+    });
+    await server.registerTool({
+      name: 'own_tool',
+      description: 'Registered through the server',
+      execute: (_args, options) => `aborted: ${options.signal.aborted}`,
+    });
+
+    await expect(legacyExecute?.({})).resolves.toBe('aborted: false');
+
+    await server.syncNativeTools();
+    expect(server.listTools().map(({ name }) => name)).toEqual(['own_tool']);
+    expect(warn.mock.calls.flat().join('\n')).not.toContain('own_tool');
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/page_tool.*predates Chrome 155/));
   });
 
   it('refreshes native tool identity and metadata through MCP reconciliation', async () => {
