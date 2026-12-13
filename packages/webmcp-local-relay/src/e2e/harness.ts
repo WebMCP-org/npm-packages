@@ -4,7 +4,7 @@
  * inside the relay or the browser is replaced.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
@@ -92,11 +92,21 @@ export const PUBLISHED_GLOBALS = ['5.1.0'] as const;
 export function publishedFile(name: string, version: string, path: string): string {
   const dir = join(tmpdir(), 'relay-harness-packages', `${name.replace('/', '+')}@${version}`);
   if (!existsSync(join(dir, 'package'))) {
-    mkdirSync(dir, { recursive: true });
-    const tarball = execFileSync('npm', ['pack', `${name}@${version}`, '--silent'], { cwd: dir })
+    // Test files run in parallel, so unpack privately and move the result into place.
+    mkdirSync(dirname(dir), { recursive: true });
+    const scratch = mkdtempSync(`${dir}.`);
+    const tarball = execFileSync('npm', ['pack', `${name}@${version}`, '--silent'], {
+      cwd: scratch,
+    })
       .toString()
       .trim();
-    execFileSync('tar', ['-xzf', tarball], { cwd: dir });
+    execFileSync('tar', ['-xzf', tarball], { cwd: scratch });
+    try {
+      renameSync(scratch, dir);
+    } catch {
+      // Another test file moved its copy in first.
+      rmSync(scratch, { recursive: true, force: true });
+    }
   }
   return read(join(dir, 'package', path));
 }
