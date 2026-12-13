@@ -1,6 +1,6 @@
 var SmartDOMReaderBundle = (function (exports) {
   Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-  //#region src/content-detection.ts
+  // src/content-detection.ts
   var ContentDetection = class ContentDetection {
     /**
      * Find the main content area of a page
@@ -152,8 +152,7 @@ var SmartDOMReaderBundle = (function (exports) {
       };
     }
   };
-  //#endregion
-  //#region src/selectors.ts
+  // src/selectors.ts
   var SelectorGenerator = class SelectorGenerator {
     /**
      * Generate multiple selector strategies for an element
@@ -393,8 +392,7 @@ var SmartDOMReaderBundle = (function (exports) {
       return path;
     }
   };
-  //#endregion
-  //#region src/traversal.ts
+  // src/traversal.ts
   var DOMTraversal = class DOMTraversal {
     /**
      * Check if a node is a Document.
@@ -683,8 +681,7 @@ var SmartDOMReaderBundle = (function (exports) {
       );
     }
   };
-  //#endregion
-  //#region src/smart-dom-reader.ts
+  // src/smart-dom-reader.ts
   /**
    * Smart DOM Reader - Full Extraction Approach
    *
@@ -980,8 +977,7 @@ var SmartDOMReaderBundle = (function (exports) {
       }).extract(element);
     }
   };
-  //#endregion
-  //#region src/markdown-formatter.ts
+  // src/markdown-formatter.ts
   function truncate(text, len) {
     const t = (text ?? '').trim();
     if (!len || t.length <= len) return t;
@@ -1247,8 +1243,7 @@ var SmartDOMReaderBundle = (function (exports) {
   function capitalize(s) {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
-  //#endregion
-  //#region src/progressive.ts
+  // src/progressive.ts
   var ProgressiveExtractor = class ProgressiveExtractor {
     /**
      * Step 1: Extract high-level structural overview
@@ -1537,8 +1532,7 @@ var SmartDOMReaderBundle = (function (exports) {
       return text;
     }
   };
-  //#endregion
-  //#region src/bundle-entry.ts
+  // src/bundle-entry.ts
   function resolveDocument(frameSelector) {
     if (!frameSelector) return document;
     const iframe = document.querySelector(frameSelector);
@@ -1652,7 +1646,6 @@ var SmartDOMReaderBundle = (function (exports) {
       return { error: error instanceof Error ? error.message : String(error) };
     }
   }
-  //#endregion
   exports.executeExtraction = executeExtraction;
   return exports;
 })({});
