@@ -1,4 +1,4 @@
-//#region src/content-detection.ts
+// src/content-detection.ts
 var ContentDetection = class ContentDetection {
   /**
    * Find the main content area of a page
@@ -144,8 +144,7 @@ var ContentDetection = class ContentDetection {
     };
   }
 };
-//#endregion
-//#region src/markdown-formatter.ts
+// src/markdown-formatter.ts
 function truncate(text, len) {
   const t = (text ?? '').trim();
   if (!len || t.length <= len) return t;
@@ -407,8 +406,7 @@ var MarkdownFormatter = class {
 function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-//#endregion
-//#region src/selectors.ts
+// src/selectors.ts
 var SelectorGenerator = class SelectorGenerator {
   /**
    * Generate multiple selector strategies for an element
@@ -648,8 +646,7 @@ var SelectorGenerator = class SelectorGenerator {
     return path;
   }
 };
-//#endregion
-//#region src/traversal.ts
+// src/traversal.ts
 var DOMTraversal = class DOMTraversal {
   /**
    * Check if a node is a Document.
@@ -933,8 +930,7 @@ var DOMTraversal = class DOMTraversal {
     );
   }
 };
-//#endregion
-//#region src/smart-dom-reader.ts
+// src/smart-dom-reader.ts
 /**
  * Smart DOM Reader - Full Extraction Approach
  *
@@ -1230,8 +1226,7 @@ var SmartDOMReader = class SmartDOMReader {
     }).extract(element);
   }
 };
-//#endregion
-//#region src/progressive.ts
+// src/progressive.ts
 var ProgressiveExtractor = class ProgressiveExtractor {
   /**
    * Step 1: Extract high-level structural overview
@@ -1519,7 +1514,6 @@ var ProgressiveExtractor = class ProgressiveExtractor {
     return text;
   }
 };
-//#endregion
 export {
   ContentDetection,
   MarkdownFormatter,
