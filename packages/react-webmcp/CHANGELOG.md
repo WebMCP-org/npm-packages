@@ -1,5 +1,16 @@
 # @mcp-b/react-webmcp
 
+## 7.1.0
+
+### Patch Changes
+
+- 9471c84: Update the MCP SDK to 2.5.0.
+- Updated dependencies [9471c84]
+- Updated dependencies [9b3aa33]
+- Updated dependencies [3921f78]
+  - @mcp-b/webmcp-ts-sdk@7.1.0
+  - usewebmcp@7.1.0
+
 ## 7.0.0
 
 ### Patch Changes

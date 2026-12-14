@@ -1,5 +1,23 @@
 # @mcp-b/webmcp-ts-sdk
 
+## 7.1.0
+
+### Minor Changes
+
+- 3921f78: Update `@w3c/webmcp-polyfill` and `webmcp-types` to 0.2.1 for the draft's
+  `modelContext.waitForToolsUntil(promise)`. `BrowserMcpServer` forwards it to the underlying
+  context.
+
+### Patch Changes
+
+- 9471c84: Update the MCP SDK to 2.5.0.
+- 9b3aa33: Tools registered through `BrowserMcpServer` no longer fail when native WebMCP calls `execute`
+  without the options argument, as Chrome before 155 does. The callback then receives a signal
+  that never aborts. A native tool whose schema is a JSON string is still not exposed over MCP,
+  and the warning now says the browser is too old instead of calling the schema malformed.
+- Updated dependencies [3921f78]
+  - @mcp-b/webmcp-polyfill@7.1.0
+
 ## 7.0.0
 
 ### Major Changes
