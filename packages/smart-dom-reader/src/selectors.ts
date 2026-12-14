@@ -5,11 +5,14 @@ export class SelectorGenerator {
    * Generate multiple selector strategies for an element
    */
   static generateSelectors(element: Element): ElementSelector {
-    const doc = element.ownerDocument || document;
+    // Selectors are scoped to the element's own tree: its shadow root, else its document.
+    // ponytail: instanceof misses a shadow root from another realm, which gets the document.
+    const tree = element.getRootNode();
+    const root = tree instanceof ShadowRoot ? tree : element.ownerDocument || document;
     const candidates: ElementSelectorCandidate[] = [];
 
     // 1) Unique ID
-    if (element.id && SelectorGenerator.isUniqueId(element.id, doc)) {
+    if (element.id && SelectorGenerator.isUniqueId(element.id, root)) {
       candidates.push({ type: 'id', value: `#${CSS.escape(element.id)}`, score: 100 });
     }
 
@@ -20,7 +23,7 @@ export class SelectorGenerator {
       candidates.push({
         type: 'data-testid',
         value: v,
-        score: 90 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+        score: 90 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
       });
     }
 
@@ -32,7 +35,7 @@ export class SelectorGenerator {
       candidates.push({
         type: 'role-aria',
         value: v,
-        score: 85 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+        score: 85 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
       });
     }
 
@@ -43,19 +46,19 @@ export class SelectorGenerator {
       candidates.push({
         type: 'name',
         value: v,
-        score: 78 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+        score: 78 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
       });
     }
 
     // 5) Class-based CSS path (try to avoid structural :nth-child when possible)
-    const pathCss = SelectorGenerator.generateCSSSelector(element, doc);
+    const pathCss = SelectorGenerator.generateCSSSelector(element, root);
     const structuralPenalty = (pathCss.match(/:nth-child\(/g) || []).length * 10;
     const classBonus = pathCss.includes('.') ? 8 : 0;
     const pathScore = Math.max(0, 70 + classBonus - structuralPenalty);
     candidates.push({ type: 'class-path', value: pathCss, score: pathScore });
 
     // 6) XPath (fallback)
-    const xpath = SelectorGenerator.generateXPath(element, doc);
+    const xpath = SelectorGenerator.generateXPath(element, root);
     candidates.push({ type: 'xpath', value: xpath, score: 40 });
 
     // 7) Text-based (only for hints)
@@ -70,7 +73,7 @@ export class SelectorGenerator {
         (c) =>
           c.type !== 'xpath' &&
           c.type !== 'text' &&
-          SelectorGenerator.isUniqueSelector(c.value, doc, element)
+          SelectorGenerator.isUniqueSelector(c.value, root, element)
       )?.value || pathCss;
 
     const selector: ElementSelector = {
@@ -89,9 +92,9 @@ export class SelectorGenerator {
   /**
    * Generate a unique CSS selector for an element
    */
-  private static generateCSSSelector(element: Element, doc: Document): string {
+  private static generateCSSSelector(element: Element, root: Document | ShadowRoot): string {
     // If element has a unique ID, use it
-    if (element.id && SelectorGenerator.isUniqueId(element.id, doc)) {
+    if (element.id && SelectorGenerator.isUniqueId(element.id, root)) {
       return `#${CSS.escape(element.id)}`;
     }
 
@@ -99,7 +102,7 @@ export class SelectorGenerator {
     const testId = SelectorGenerator.getDataTestId(element);
     if (testId) {
       const selector = `[${testId.name}="${CSS.escape(testId.value)}"]`;
-      if (SelectorGenerator.isUniqueSelector(selector, doc, element)) return selector;
+      if (SelectorGenerator.isUniqueSelector(selector, root, element)) return selector;
     }
 
     // Build a path from the element to the root
@@ -109,7 +112,7 @@ export class SelectorGenerator {
     while (current && current.nodeType === Node.ELEMENT_NODE) {
       let selector = current.nodeName.toLowerCase();
 
-      if (current.id && SelectorGenerator.isUniqueId(current.id, doc)) {
+      if (current.id && SelectorGenerator.isUniqueId(current.id, root)) {
         selector = `#${CSS.escape(current.id)}`;
         path.unshift(selector);
         break;
@@ -122,10 +125,11 @@ export class SelectorGenerator {
       }
 
       // Add position if needed for uniqueness
-      const siblings = current.parentElement?.children;
-      if (siblings && siblings.length > 1) {
-        const index = Array.from(siblings).indexOf(current);
-        if (index > 0 || !SelectorGenerator.isUniqueSelector(selector, current.parentElement!)) {
+      // parentNode, not parentElement: the children of a shadow root have no parent element.
+      const parent = current.parentNode;
+      if (parent && parent.children.length > 1) {
+        const index = Array.from(parent.children).indexOf(current);
+        if (index > 0 || !SelectorGenerator.isUniqueSelector(selector, parent)) {
           selector += `:nth-child(${index + 1})`;
         }
       }
@@ -135,13 +139,13 @@ export class SelectorGenerator {
     }
 
     // Optimize the path
-    return SelectorGenerator.optimizePath(path, element, doc);
+    return SelectorGenerator.optimizePath(path, element, root);
   }
 
   /**
    * Generate XPath for an element
    */
-  private static generateXPath(element: Element, doc: Document): string {
+  private static generateXPath(element: Element, root: Document | ShadowRoot): string {
     const path: string[] = [];
     let current: Element | null = element;
 
@@ -151,7 +155,7 @@ export class SelectorGenerator {
       if (
         current.id &&
         !current.id.includes('"') &&
-        SelectorGenerator.isUniqueId(current.id, doc)
+        SelectorGenerator.isUniqueId(current.id, root)
       ) {
         path.unshift(`*[@id="${current.id}"]`);
         break;
@@ -160,7 +164,7 @@ export class SelectorGenerator {
       let xpath = tagName;
 
       // Add index if there are siblings with same tag
-      const siblings = current.parentElement?.children;
+      const siblings = current.parentNode?.children;
       if (siblings) {
         const sameTagSiblings = Array.from(siblings).filter(
           (s) => s.nodeName.toLowerCase() === tagName
@@ -207,10 +211,10 @@ export class SelectorGenerator {
   }
 
   /**
-   * Check if an ID is unique in the document
+   * Check if an ID is unique in the element's tree
    */
-  private static isUniqueId(id: string, doc: Document): boolean {
-    return doc.querySelectorAll(`#${CSS.escape(id)}`).length === 1;
+  private static isUniqueId(id: string, root: Document | ShadowRoot): boolean {
+    return root.querySelectorAll(`#${CSS.escape(id)}`).length === 1;
   }
 
   /**
@@ -257,12 +261,16 @@ export class SelectorGenerator {
   /**
    * Optimize the selector path by removing unnecessary parts
    */
-  private static optimizePath(path: string[], element: Element, doc: Document): string {
+  private static optimizePath(
+    path: string[],
+    element: Element,
+    root: Document | ShadowRoot
+  ): string {
     // Try progressively shorter paths
     for (let i = path.length - 1; i >= 0; i--) {
       const shortPath = path.slice(i).join(' > ');
       try {
-        const matches = doc.querySelectorAll(shortPath);
+        const matches = root.querySelectorAll(shortPath);
         if (matches.length === 1 && matches[0] === element) {
           return shortPath;
         }
@@ -271,7 +279,9 @@ export class SelectorGenerator {
       }
     }
 
-    return path.join(' > ');
+    // A path that starts at a shadow root's child can also match deeper in that tree.
+    const fullPath = path.join(' > ');
+    return root instanceof ShadowRoot ? `:host > ${fullPath}` : fullPath;
   }
 
   /**
