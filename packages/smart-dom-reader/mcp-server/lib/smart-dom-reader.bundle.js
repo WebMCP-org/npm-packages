@@ -412,9 +412,10 @@ var SelectorGenerator = class SelectorGenerator {
    * Generate multiple selector strategies for an element
    */
   static generateSelectors(element) {
-    const doc = element.ownerDocument || document;
+    const tree = element.getRootNode();
+    const root = tree instanceof ShadowRoot ? tree : element.ownerDocument || document;
     const candidates = [];
-    if (element.id && SelectorGenerator.isUniqueId(element.id, doc))
+    if (element.id && SelectorGenerator.isUniqueId(element.id, root))
       candidates.push({
         type: 'id',
         value: `#${CSS.escape(element.id)}`,
@@ -426,7 +427,7 @@ var SelectorGenerator = class SelectorGenerator {
       candidates.push({
         type: 'data-testid',
         value: v,
-        score: 90 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+        score: 90 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
       });
     }
     const role = element.getAttribute('role');
@@ -436,7 +437,7 @@ var SelectorGenerator = class SelectorGenerator {
       candidates.push({
         type: 'role-aria',
         value: v,
-        score: 85 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+        score: 85 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
       });
     }
     const nameAttr = element.getAttribute('name');
@@ -445,10 +446,10 @@ var SelectorGenerator = class SelectorGenerator {
       candidates.push({
         type: 'name',
         value: v,
-        score: 78 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+        score: 78 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
       });
     }
-    const pathCss = SelectorGenerator.generateCSSSelector(element, doc);
+    const pathCss = SelectorGenerator.generateCSSSelector(element, root);
     const structuralPenalty = (pathCss.match(/:nth-child\(/g) || []).length * 10;
     const classBonus = pathCss.includes('.') ? 8 : 0;
     const pathScore = Math.max(0, 70 + classBonus - structuralPenalty);
@@ -457,7 +458,7 @@ var SelectorGenerator = class SelectorGenerator {
       value: pathCss,
       score: pathScore,
     });
-    const xpath = SelectorGenerator.generateXPath(element, doc);
+    const xpath = SelectorGenerator.generateXPath(element, root);
     candidates.push({
       type: 'xpath',
       value: xpath,
@@ -477,7 +478,7 @@ var SelectorGenerator = class SelectorGenerator {
           (c) =>
             c.type !== 'xpath' &&
             c.type !== 'text' &&
-            SelectorGenerator.isUniqueSelector(c.value, doc, element)
+            SelectorGenerator.isUniqueSelector(c.value, root, element)
         )?.value || pathCss,
       xpath,
       candidates,
@@ -490,40 +491,40 @@ var SelectorGenerator = class SelectorGenerator {
   /**
    * Generate a unique CSS selector for an element
    */
-  static generateCSSSelector(element, doc) {
-    if (element.id && SelectorGenerator.isUniqueId(element.id, doc))
+  static generateCSSSelector(element, root) {
+    if (element.id && SelectorGenerator.isUniqueId(element.id, root))
       return `#${CSS.escape(element.id)}`;
     const testId = SelectorGenerator.getDataTestId(element);
     if (testId) {
       const selector = `[${testId.name}="${CSS.escape(testId.value)}"]`;
-      if (SelectorGenerator.isUniqueSelector(selector, doc, element)) return selector;
+      if (SelectorGenerator.isUniqueSelector(selector, root, element)) return selector;
     }
     const path = [];
     let current = element;
     while (current && current.nodeType === Node.ELEMENT_NODE) {
       let selector = current.nodeName.toLowerCase();
-      if (current.id && SelectorGenerator.isUniqueId(current.id, doc)) {
+      if (current.id && SelectorGenerator.isUniqueId(current.id, root)) {
         selector = `#${CSS.escape(current.id)}`;
         path.unshift(selector);
         break;
       }
       const classes = SelectorGenerator.getMeaningfulClasses(current);
       if (classes.length > 0) selector += `.${classes.map((c) => CSS.escape(c)).join('.')}`;
-      const siblings = current.parentElement?.children;
-      if (siblings && siblings.length > 1) {
-        const index = Array.from(siblings).indexOf(current);
-        if (index > 0 || !SelectorGenerator.isUniqueSelector(selector, current.parentElement))
+      const parent = current.parentNode;
+      if (parent && parent.children.length > 1) {
+        const index = Array.from(parent.children).indexOf(current);
+        if (index > 0 || !SelectorGenerator.isUniqueSelector(selector, parent))
           selector += `:nth-child(${index + 1})`;
       }
       path.unshift(selector);
       current = current.parentElement;
     }
-    return SelectorGenerator.optimizePath(path, element, doc);
+    return SelectorGenerator.optimizePath(path, element, root);
   }
   /**
    * Generate XPath for an element
    */
-  static generateXPath(element, doc) {
+  static generateXPath(element, root) {
     const path = [];
     let current = element;
     while (current && current.nodeType === Node.ELEMENT_NODE) {
@@ -531,13 +532,13 @@ var SelectorGenerator = class SelectorGenerator {
       if (
         current.id &&
         !current.id.includes('"') &&
-        SelectorGenerator.isUniqueId(current.id, doc)
+        SelectorGenerator.isUniqueId(current.id, root)
       ) {
         path.unshift(`*[@id="${current.id}"]`);
         break;
       }
       let xpath = tagName;
-      const siblings = current.parentElement?.children;
+      const siblings = current.parentNode?.children;
       if (siblings) {
         const sameTagSiblings = Array.from(siblings).filter(
           (s) => s.nodeName.toLowerCase() === tagName
@@ -572,10 +573,10 @@ var SelectorGenerator = class SelectorGenerator {
     }
   }
   /**
-   * Check if an ID is unique in the document
+   * Check if an ID is unique in the element's tree
    */
-  static isUniqueId(id, doc) {
-    return doc.querySelectorAll(`#${CSS.escape(id)}`).length === 1;
+  static isUniqueId(id, root) {
+    return root.querySelectorAll(`#${CSS.escape(id)}`).length === 1;
   }
   /**
    * Check if a selector is unique within a container
@@ -611,15 +612,16 @@ var SelectorGenerator = class SelectorGenerator {
   /**
    * Optimize the selector path by removing unnecessary parts
    */
-  static optimizePath(path, element, doc) {
+  static optimizePath(path, element, root) {
     for (let i = path.length - 1; i >= 0; i--) {
       const shortPath = path.slice(i).join(' > ');
       try {
-        const matches = doc.querySelectorAll(shortPath);
+        const matches = root.querySelectorAll(shortPath);
         if (matches.length === 1 && matches[0] === element) return shortPath;
       } catch {}
     }
-    return path.join(' > ');
+    const fullPath = path.join(' > ');
+    return root instanceof ShadowRoot ? `:host > ${fullPath}` : fullPath;
   }
   /**
    * Get a human-readable path description
