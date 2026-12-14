@@ -197,9 +197,9 @@ describe('BrowserMcpServer', () => {
     await expect(server.executeTool(tool, { toJSON: () => undefined })).rejects.toBeInstanceOf(
       TypeError
     );
-    await expect(server.executeTool(tool, { toJSON: () => 'primitive' })).rejects.toMatchObject({
-      name: 'DataError',
-    });
+    await expect(server.executeTool(tool, { toJSON: () => 'primitive' })).rejects.toBeInstanceOf(
+      TypeError
+    );
     await server.registerTool({
       name: 'undefined',
       description: 'Returns no JSON value',

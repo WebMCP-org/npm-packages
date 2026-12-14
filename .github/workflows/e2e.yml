@@ -149,7 +149,7 @@ jobs:
         with:
           persist-credentials: false
           repository: web-platform-tests/wpt
-          ref: 22b4a4dd5a1eef74f5675939449de3f796ab8c60
+          ref: d5471d40cbd056185091e4bb751090e25cce196e
           path: .reference/wpt
           # "interfaces" carries the .idl files that webmcp/idlharness.https.window.js
           # fetches at runtime (webmcp.idl plus its html/dom dependencies). ~1.8 MB.
@@ -213,10 +213,7 @@ jobs:
           CHROME_BIN: ${{ steps.chrome_canary.outputs.chrome-path }}
         run: pnpm test:wpt
 
-      # Non-blocking while the pinned webmcp.idl predates the Tool interface.
-      # See docs/TESTING.md.
-      - name: Report WebMCP IDL conformance (non-blocking)
-        continue-on-error: true
+      - name: Run WebMCP IDL shape conformance against the polyfill
         env:
           CHROME_BIN: ${{ steps.chrome_canary.outputs.chrome-path }}
         run: pnpm test:wpt:idl

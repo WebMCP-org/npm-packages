@@ -22,8 +22,9 @@ if (!existsSync(polyfill)) {
 }
 
 // ponytail: page-local allowlist; frame/origin tests qualify only if every assertion is page-local.
-// The rest of the suite needs tool pseudo-classes, raw (non-JSON) results, frame trees, or
-// DataError for input a form rejects, which the polyfill and this harness do not provide.
+// The rest of the suite needs tool pseudo-classes, raw (non-JSON) results, frame trees,
+// execution of opaque-origin tools, or DataError for input a form rejects, which the polyfill
+// and this harness do not provide.
 const imperativeTests = [
   'duplicate_tool_registration.https.html',
   'executeTool-error-window-onerror.https.html',
@@ -33,8 +34,8 @@ const imperativeTests = [
   'getTools-imperative-schema.https.html',
   'getTools.https.html',
   'non-secure.html',
-  'opaque-origin-tools.https.html',
   'register-tool-title.https.html',
+  'register_tool_description_validation.https.html',
   'register_tool_invalid_json_schema.https.html',
   'register_tool_name_validation.https.html',
   'register_tool_no_schema.https.html',
@@ -50,8 +51,8 @@ const declarativeTests = [
   'executeTool-flexible-types.https.html',
   'executeTool-respondWith-circular-object.https.html',
   'executeTool-respondWith-reject.https.html',
+  'executeTool-respondWith-unserializable.https.html',
   'getTools-declarative-schema.https.html',
-  'opaque-origin-tools.https.html',
   'select-multiple-events.https.html',
   'toolchange-on-attribute-mutation.https.html',
   'toolchange-on-control-add-remove.https.html',
