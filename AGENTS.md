@@ -166,7 +166,7 @@ Repo scopes: `root`, `deps`, `release`, `ci`, `docs`, `*`
 ### Type ownership
 
 - The official `webmcp-types` owns the WebMCP browser contracts and `document.modelContext`
-  declaration. Packages pin it exactly to `0.2.0`, the version `@w3c/webmcp-polyfill`
+  declaration. Packages pin it exactly to `0.2.1`, the version `@w3c/webmcp-polyfill`
   resolves. It declares lifecycle members and event classes that the official polyfill does
   not implement yet: `BrowserMcpServer` adds the two handlers, and nothing defines the event
   constructors.
