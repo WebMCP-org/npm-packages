@@ -1,5 +1,13 @@
 # @mcp-b/react-webmcp
 
+## 7.1.1
+
+### Patch Changes
+
+- Updated dependencies [43ea029]
+  - @mcp-b/webmcp-ts-sdk@7.1.1
+  - usewebmcp@7.1.1
+
 ## 7.1.0
 
 ### Patch Changes
