@@ -655,6 +655,7 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
 
   const registrations = new Map<HTMLFormElement, DeclarativeRegistration>();
   const blockedDefinitions = new Map<HTMLFormElement, string>();
+  const reportedDefinitions = new WeakMap<HTMLFormElement, string>();
   const observers = new Map<Document | ShadowRoot, MutationObserver>();
   const onSubmit = (event: Event) => {
     if (
@@ -814,6 +815,14 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
           // form silently never becomes a tool, with no diagnostic in any channel.
           // Aborts are ordinary teardown, not a failure worth reporting.
           if (cause instanceof DOMException && cause.name === 'AbortError') return;
+          // Like a rejected duplicate, the form retries when it mutates or its definition changes.
+          if (registrations.get(form) === registration) {
+            registrations.delete(form);
+            blockedDefinitions.set(form, fingerprint);
+          }
+          // A retry that fails the same way is not reported again.
+          if (reportedDefinitions.get(form) === fingerprint) return;
+          reportedDefinitions.set(form, fingerprint);
           console.error(
             `[webmcp] declarative form tool "${definition.name}" was not registered:`,
             cause

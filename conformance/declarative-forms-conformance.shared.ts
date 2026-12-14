@@ -874,6 +874,31 @@ export function runDeclarativeFormConformanceSuite(
       ).toMatchObject([{ description: 'Restored form' }]);
     });
 
+    it('retries a form rejected by an imperative tool once the form mutates', async () => {
+      const { name, form } = declareForm(
+        'declarative_imperative_collision',
+        (toolName) => `<form ${FIXTURE_ATTRIBUTE} toolname="${toolName}"></form>`
+      );
+      const controller = new AbortController();
+      await requireModelContext().registerTool(
+        { name, description: 'Imperative tool', execute: () => 'imperative' },
+        { signal: controller.signal }
+      );
+      form.setAttribute('tooldescription', 'Rejected form');
+      await settleRegistrations();
+      expect(await waitForTool(name)).toMatchObject({ description: 'Imperative tool' });
+
+      // Freeing the name does not retry the form; any later mutation of it does.
+      controller.abort();
+      await waitForToolRemoval(name);
+      await settleRegistrations();
+      expect((await requireModelContext().getTools()).some((tool) => tool.name === name)).toBe(
+        false
+      );
+      form.append(document.createElement('div'));
+      expect(await waitForTool(name)).toMatchObject({ description: 'Rejected form' });
+    });
+
     it('emits a tool change when toolautosubmit is added', async () => {
       const { name, form } = declareForm(
         'declarative_autosubmit_change',
