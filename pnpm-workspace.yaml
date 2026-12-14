@@ -15,14 +15,14 @@ catalog:
   '@modelcontextprotocol/server': 2.5.0
   '@oxlint/plugins': 1.97.0
   '@types/chrome': ^0.3.10
-  '@types/node': 22.20.7
+  '@types/node': 22.20.8
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0
   '@vitest/browser-playwright': 5.1.2
   '@vitest/coverage-v8': 5.1.2
   chrome-types: 0.1.469
   oxlint: 1.97.0
-  playwright: ^1.65.2
+  playwright: ^1.66.0
   react: ^19.3.1
   react-dom: ^19.3.1
   typescript: ^5.8.3

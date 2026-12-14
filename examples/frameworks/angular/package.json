@@ -16,8 +16,8 @@
     "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.32",
-    "@angular/cli": "^21.2.32",
+    "@angular/build": "^21.2.33",
+    "@angular/cli": "^21.2.33",
     "@angular/compiler-cli": "^21.2.27",
     "typescript": "~5.9.3"
   }
