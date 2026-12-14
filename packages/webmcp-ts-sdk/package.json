@@ -1,6 +1,6 @@
 {
   "name": "@mcp-b/webmcp-ts-sdk",
-  "version": "7.1.0",
+  "version": "7.1.1",
   "description": "WebMCP browser adapter extending the upstream API with MCP capabilities",
   "keywords": [
     "adapter",
