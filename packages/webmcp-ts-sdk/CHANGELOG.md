@@ -1,5 +1,12 @@
 # @mcp-b/webmcp-ts-sdk
 
+## 7.1.2
+
+### Patch Changes
+
+- Updated dependencies [8a69507]
+  - @mcp-b/webmcp-polyfill@7.1.2
+
 ## 7.1.1
 
 ### Patch Changes

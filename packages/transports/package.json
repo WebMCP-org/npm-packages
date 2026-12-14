@@ -1,6 +1,6 @@
 {
   "name": "@mcp-b/transports",
-  "version": "7.1.1",
+  "version": "7.1.2",
   "description": "Browser transport implementations for Model Context Protocol (MCP) - postMessage, Chrome extension messaging, and iframe communication for AI agents and LLMs",
   "keywords": [
     "ai-agents",

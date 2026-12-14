@@ -1,5 +1,11 @@
 # @mcp-b/mcp-iframe
 
+## 7.1.2
+
+### Patch Changes
+
+- @mcp-b/transports@7.1.2
+
 ## 7.1.1
 
 ### Patch Changes
