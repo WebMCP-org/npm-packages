@@ -705,7 +705,18 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
     root.addEventListener('submit', onSubmit, true);
   }
 
-  function sync(): void {
+  function sync(records: readonly MutationRecord[] = []): void {
+    // Any mutation inside a rejected duplicate's form retries it, even one that leaves its
+    // definition unchanged; a name freed elsewhere does not (WPT duplicate-tool-name).
+    for (const { target } of records) {
+      for (
+        let node: Node | null = target;
+        node;
+        node = node instanceof ShadowRoot ? node.host : node.parentNode
+      ) {
+        if (node instanceof HTMLFormElement) blockedDefinitions.delete(node);
+      }
+    }
     observeRoot(document);
     for (const root of observers.keys()) {
       if (root instanceof ShadowRoot && !root.host.isConnected) {
@@ -741,8 +752,8 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
         blockedDefinitions.delete(form);
         const existingForm = selectedByName.get(definition.name);
         if (existingForm) {
-          // The form registered under a name keeps it; a duplicate stays blocked and retries
-          // when its definition changes (WPT duplicate-tool-name).
+          // The form registered under a name keeps it; a duplicate stays blocked until its
+          // definition changes or its form mutates.
           const holdsName = (candidate: HTMLFormElement) =>
             registrations.get(candidate)?.name === definition.name;
           if (!holdsName(form) || holdsName(existingForm)) {

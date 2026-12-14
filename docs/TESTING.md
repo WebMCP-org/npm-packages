@@ -48,7 +48,7 @@ pnpm --filter @mcp-b/global test:conformance:global
 # Pinned upstream WebMCP WPT (requires .reference/wpt and Chrome Canary)
 CHROME_BIN=/path/to/chrome-canary pnpm test:wpt
 
-# Upstream WebMCP IDL shape conformance (non-blocking; see below)
+# Upstream WebMCP IDL shape conformance (see below)
 CHROME_BIN=/path/to/chrome-canary pnpm test:wpt:idl
 
 # Runtime-specific canonical E2E packages
@@ -210,7 +210,7 @@ lifecycle, tab, iframe, local-relay, framework, and `@mcp-b/global` tarball
 coverage. `Extension E2E` runs the extension transport and extension-template
 suites in Playwright's Chromium. `Native API Parity` installs Chrome Beta, Chrome
 Canary, and a Chromium snapshot and runs the pinned upstream WebMCP Web Platform
-Tests against the standalone polyfill, the IDL shape lane (non-blocking), the
+Tests against the standalone polyfill, the IDL shape lane, the
 native runtime contract on both channels, the Chrome WebMCP smoke on Beta, the
 native React hook tests, the `@mcp-b/global` native conformance suite on Canary,
 the native showcase, and the native extension frame integration on the Chromium
@@ -228,7 +228,13 @@ frame-tree, origin-policy, and navigation files need native coverage, as does
 `model_context.https.html`, whose helper frames the harness does not inject. The rest
 need features the polyfill does not provide: the tool pseudo-classes, raw
 (non-JSON) `executeTool()` results, and `DataError` for input a declarative form
-rejects, which the official core reports as `OperationError`. The shared declarative suite runs against both
+rejects, which the official core reports as `OperationError`. Both
+`opaque-origin-tools.https.html` files expect a document with an opaque origin to
+execute its own tools. The official core rejects that with `NotSupportedError`, as the
+draft's [`executeTool()`](https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool)
+steps require ([webmcp#349](https://github.com/webmachinelearning/webmcp/issues/349)
+tracks the change), and the imperative file's other cases run in `srcdoc` and
+`about:blank` documents, which the harness does not inject. The shared declarative suite runs against both
 `@mcp-b/global` and the standalone polyfill. The polyfill harness lives in
 `packages/webmcp-polyfill/src/declarative-forms.test.ts` and runs with that
 package's default `test` and `test:coverage` scripts. Its `test:smoke` script
@@ -244,16 +250,12 @@ separate invocation. It asserts API _shape_ — prototype chain, property
 descriptors, enumerability, `length`/`name` — rather than behavior, so a failure
 there does not mean the API misbehaves.
 
-Two requirements beyond the behavioral lane:
-
-- `.reference/wpt` must include the `interfaces` directory. `idl_test` fetches
-  `/interfaces/{webmcp,html,dom}.idl` over HTTP at runtime, and a sparse
-  checkout without it fails with `Error fetching /interfaces/webmcp.idl`. The
-  workflow's `sparse-checkout` block lists it; fix an existing local clone with
-  `git -C .reference/wpt sparse-checkout add interfaces` (~1.8 MB).
-- The pinned `webmcp.idl` still declares the `RegisteredTool` dictionary that the
-  draft replaced with the `Tool` interface, so the lane does not check `Tool`. CI
-  runs it with `continue-on-error: true` until the pin catches up.
+Beyond the behavioral lane, `.reference/wpt` must include the `interfaces`
+directory. `idl_test` fetches `/interfaces/{webmcp,html,dom}.idl` over HTTP at
+runtime, and a sparse checkout without it fails with
+`Error fetching /interfaces/webmcp.idl`. The workflow's `sparse-checkout` block
+lists it; fix an existing local clone with
+`git -C .reference/wpt sparse-checkout add interfaces` (~1.8 MB).
 
 ## Extension Transport Testing
 

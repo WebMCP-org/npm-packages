@@ -215,8 +215,7 @@ deliberately and review the upstream diff first. See
 omits the other upstream files.
 
 `pnpm test:wpt:idl` is a second lane checking API _shape_ rather than behavior.
-It needs `interfaces` in the `.reference/wpt` sparse checkout and runs
-non-blocking in CI; see
+It needs `interfaces` in the `.reference/wpt` sparse checkout; see
 [`docs/TESTING.md`](./docs/TESTING.md#idl-shape-conformance).
 
 ## Before Committing

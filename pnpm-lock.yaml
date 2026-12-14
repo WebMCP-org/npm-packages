@@ -413,8 +413,8 @@ importers:
         specifier: ^21.2.27
         version: 21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
       rxjs:
         specifier: ^7.8.0
         version: 7.8.2
@@ -438,8 +438,8 @@ importers:
   examples/frameworks/astro:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(tsx@4.23.15)(yaml@2.9.1)
@@ -447,8 +447,8 @@ importers:
   examples/frameworks/nextjs:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
       next:
         specifier: 16.5.1
         version: 16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.97.3)
@@ -475,8 +475,8 @@ importers:
   examples/frameworks/react:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -506,8 +506,8 @@ importers:
   examples/frameworks/svelte:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^6.2.1
@@ -531,8 +531,8 @@ importers:
   examples/frameworks/vanilla:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
     devDependencies:
       typescript:
         specifier: ~5.9.3
@@ -544,8 +544,8 @@ importers:
   examples/frameworks/vue:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -895,8 +895,8 @@ importers:
   packages/webmcp-polyfill:
     dependencies:
       '@w3c/webmcp-polyfill':
-        specifier: 0.2.1
-        version: 0.2.1
+        specifier: 0.2.2
+        version: 0.2.2
       webmcp-types:
         specifier: 0.2.1
         version: 0.2.1
@@ -6004,8 +6004,8 @@ packages:
       vue:
         optional: true
 
-  '@w3c/webmcp-polyfill@0.2.1':
-    resolution: {integrity: sha512-CDgJroPdTACNmMq5FJp9iMR775tsU2YT4EOI7pIOErpzONtFVdyhij8aKUWs5u89xhdBn0aQUPOTaNmP4aahog==}
+  '@w3c/webmcp-polyfill@0.2.2':
+    resolution: {integrity: sha512-mlhBFVDF78JQmcuRcBe7MzCZcKmtrvA+IsPHv3KJGEzHD8PAZBBuE1LMDWhdDFy2uag1wT2mv7kAHxVjxhueYQ==}
 
   '@x0k/json-schema-merge@1.1.1':
     resolution: {integrity: sha512-m/h+8EsppgHWI1gNhwCo2KsV1tmAPCnXkKUqxdWK/TrxIqPKhT6+zWkd14YNfUIyqJ6aORPPK6QjxXE2NiJdkA==}
@@ -14531,7 +14531,7 @@ snapshots:
       typescript: 5.9.3
       vue: 3.5.47(typescript@5.9.3)
 
-  '@w3c/webmcp-polyfill@0.2.1':
+  '@w3c/webmcp-polyfill@0.2.2':
     dependencies:
       webmcp-types: 0.2.1
 

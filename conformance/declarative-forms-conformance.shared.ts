@@ -847,6 +847,13 @@ export function runDeclarativeFormConformanceSuite(
 
       first.remove();
       await waitForToolRemoval(name);
+      // Freeing the name does not retry the duplicate; any later mutation of its form does.
+      await settleRegistrations();
+      expect((await requireModelContext().getTools()).some((tool) => tool.name === name)).toBe(
+        false
+      );
+      second.append(document.createElement('div'));
+      expect(await waitForTool(name)).toMatchObject({ description: 'Second form retried' });
       second.setAttribute('tooldescription', 'Second form activated');
       expect(
         await waitForTool(name, (tool) => tool.description === 'Second form activated')

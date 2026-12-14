@@ -61,7 +61,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@w3c/webmcp-polyfill": "0.2.1",
+    "@w3c/webmcp-polyfill": "0.2.2",
     "webmcp-types": "0.2.1"
   },
   "devDependencies": {
