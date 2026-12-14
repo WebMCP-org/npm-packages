@@ -1,5 +1,12 @@
 # @mcp-b/webmcp-polyfill
 
+## 7.1.2
+
+### Patch Changes
+
+- 8a69507: A declarative form whose `toolname` was taken by a `registerTool()` tool now registers after any
+  later change to the form, once the name is free.
+
 ## 7.1.1
 
 ### Patch Changes
