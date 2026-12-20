@@ -60,7 +60,7 @@
   "dependencies": {
     "@modelcontextprotocol/core": "catalog:",
     "@modelcontextprotocol/server": "catalog:",
-    "ws": "^8.23.2",
+    "ws": "^8.23.3",
     "zod": "catalog:"
   },
   "devDependencies": {
