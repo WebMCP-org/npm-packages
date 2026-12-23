@@ -1,46 +1,35 @@
 ---
-import HeaderBadge from "@/components/header-badge.astro";
-import HeroCopyLink from "@/components/hero-copy-link.astro";
-import CalendarEmbed from "@/components/calendar-embed.astro";
-import { siteConfig } from "@/lib/config";
+import HeaderBadge from '@/components/header-badge.astro';
+import HeroCopyLink from '@/components/hero-copy-link.astro';
+import CalendarEmbed from '@/components/calendar-embed.astro';
+import { siteConfig } from '@/lib/config';
 
 const { hero } = siteConfig;
 ---
 
-<section id="hero" class="relative flex flex-col items-center justify-center px-4 pt-12 pb-8 md:pt-16 md:pb-12">
+<section
+  id="hero"
+  class="relative flex flex-col items-center justify-center px-4 pt-12 pb-8 md:pt-16 md:pb-12"
+>
   <div class="absolute inset-0 -z-1 h-full w-full bg-radial-[at_45%_85%] from-[#2CD5FF]/40 via-[#2C30FF]/4 mask-[linear-gradient(to_bottom,transparent,black_100%)]"></div>
   <div class="hero-content relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-5 text-center">
     <div class="hero-badge-slot">
       <HeaderBadge icon={hero.badge.icon} text={hero.badge.text} className="max-[350px]:hidden" />
     </div>
     <h1 class="hero-title text-4xl font-semibold tracking-tighter text-balance md:text-5xl lg:text-6xl">
-      {
-        hero.title.map((part) =>
-          part.href && part.preview ? (
-            <HeroCopyLink {...part} />
-          ) : (
-            part.text
-          ),
-        )
-      }
+      {hero.title.map((part) =>
+        part.href && part.preview ? <HeroCopyLink {...part} /> : part.text
+      )}
     </h1>
     <p class="hero-lede">
-      {
-        hero.description.map((part) =>
-          part.href && part.preview ? (
-            <HeroCopyLink {...part} />
-          ) : (
-            part.text
-          ),
-        )
-      }
+      {hero.description.map((part) =>
+        part.href && part.preview ? <HeroCopyLink {...part} /> : part.text
+      )}
     </p>
     <div class="hero-link-previews">
-      {
-        [...hero.title, ...hero.description].map((part) =>
-          part.href && part.preview ? <HeroCopyLink {...part} mode="panel" /> : null,
-        )
-      }
+      {[...hero.title, ...hero.description].map((part) =>
+        part.href && part.preview ? <HeroCopyLink {...part} mode="panel" /> : null
+      )}
     </div>
     <div class="hero-actions">
       <a
@@ -88,8 +77,7 @@ const { hero } = siteConfig;
 
 <style is:global>
   .hero-badge-slot {
-    transition: opacity var(--sigvelo-motion-duration-interaction)
-      var(--sigvelo-motion-ease-change);
+    transition: opacity var(--sigvelo-motion-duration-interaction) var(--sigvelo-motion-ease-change);
   }
 
   .hero-lede {

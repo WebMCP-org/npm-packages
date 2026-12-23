@@ -1,6 +1,6 @@
 ---
 title: 'Integrate with your framework'
-description: 'Register WebMCP tools in React with MCP-B hooks and use upstream guidance for other frameworks.'
+description: 'Register WebMCP tools with React hooks or follow guides for Angular, Marko, and Puppeteer.'
 keywords:
   ['react', 'angular', 'marko', 'puppeteer', 'framework', 'usewebmcp', '@mcp-b/react-webmcp']
 ---
@@ -74,13 +74,16 @@ so `document.modelContext` exists before the hook commits.
   behavior and current framework examples.
 - Follow Angular's [WebMCP guide](https://angular.dev/ai/webmcp) for Angular services, dependency
   injection, and component lifecycle integration.
-- Follow the [`marko-webmcp`](https://github.com/marko-webmcp/marko-webmcp#readme) guide for Marko 5 and
-  Marko 6. Its `<webmcp-tool>` tag registers with `document.modelContext` when it mounts, and is safe
-  to server render.
 - Follow Puppeteer's [WebMCP guide](https://pptr.dev/guides/webmcp) when a browser automation test
   or agent needs to discover and invoke tools.
 - Consult the [Community Group draft](https://webmachinelearning.github.io/webmcp/) for the current
   `document.modelContext` contract.
+
+## Community guides
+
+For Marko 5 and 6, follow the independent
+[`marko-webmcp` guide](https://github.com/marko-webmcp/marko-webmcp#readme) to register a tool
+with the `<webmcp-tool>` tag. Each version has its own example.
 
 ## Verify the mounted tools
 
