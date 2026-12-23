@@ -3,9 +3,9 @@ export const prerender = true;
 
 import Base from '../../layouts/Codeforge.astro';
 
-const title = 'Build with WebMCP in the OpenAI WebMCP Challenge';
+const title = 'OpenAI WebMCP Challenge: Build an agent-native web app';
 const description =
-  'Build an agent-native web app, test it in ChatGPT, and submit it by September 3.';
+  'How the 2026 OpenAI WebMCP Challenge invited developers to build web apps with tools for ChatGPT.';
 ---
 
 <Base
@@ -13,13 +13,13 @@ const description =
   {description}
   article={{
     publishedTime: '2026-08-25T11:00:00-07:00',
-    authors: ['Alex Nahas'],
+    authors: [{ name: 'Alex Nahas' }],
     tags: ['WebMCP', 'OpenAI', 'hackathon'],
   }}
 >
   <article class="challenge-post">
     <header class="challenge-post__header">
-      <a href="/blog" class="challenge-post__back">
+      <a href="/blog/" class="challenge-post__back">
         MCP-B / Blog
       </a>
       <h1>{title}</h1>
@@ -33,9 +33,8 @@ const description =
 
     <div class="challenge-post__body">
       <p class="challenge-post__lead">
-        The OpenAI WebMCP Challenge is open. From August 25 through September 3, builders can create
-        a new agent-native web app or add WebMCP to an existing one, then use it with ChatGPT's
-        in-app browser.
+        The OpenAI WebMCP Challenge ran from August 25 through September 3, 2026. Participants built
+        a new app or added WebMCP to an existing one, then tested it in ChatGPT's in-app browser.
       </p>
 
       <p>
