@@ -177,7 +177,7 @@ export type ToolArgs = Record<string, string | Record<string, string>>;
 export interface Sources {
   mode?: 'client';
   count: number;
-  sources: Array<{ tabId: string; toolCount: number; title: string }>;
+  sources: Array<{ sourceId: string; tabId: string; toolCount: number; title: string }>;
 }
 
 export interface Relay {
