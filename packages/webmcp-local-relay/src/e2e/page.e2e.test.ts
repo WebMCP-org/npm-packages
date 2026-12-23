@@ -233,9 +233,12 @@ describe.each(RUNTIMES)('a page on %s', (runtime) => {
     await vi.waitFor(async () => {
       const after = await sources(relay);
       expect(after).toHaveLength(1);
+      expect(after[0]?.sourceId).not.toBe(before?.sourceId);
       expect(after[0]?.tabId).toBe(before?.tabId);
       expect(after[0]?.toolCount).toBe(1);
     }, 15_000);
+    // The new connection reports its tools before the debounced MCP list update.
+    await toolsBecome(relay, page, ['echo']);
     expect(await relay.call('echo', { text: 'again' })).toBe('echo:again');
 
     await page.close();
