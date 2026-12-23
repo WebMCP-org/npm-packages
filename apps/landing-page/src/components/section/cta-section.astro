@@ -1,6 +1,6 @@
 ---
-import { siteConfig } from "@/lib/config";
-import { StatefulButton } from "@/components/ui/stateful-button";
+import { siteConfig } from '@/lib/config';
+import { StatefulButton } from '@/components/ui/stateful-button';
 
 const { ctaSection } = siteConfig;
 ---
@@ -20,11 +20,7 @@ const { ctaSection } = siteConfig;
       {ctaSection.subtext}
     </p>
     <div class="pt-2">
-      <StatefulButton
-        client:visible
-        href={ctaSection.button.href}
-        className="px-8 py-3.5"
-      >
+      <StatefulButton client:visible href={ctaSection.button.href} className="px-8 py-3.5">
         {ctaSection.button.text}
       </StatefulButton>
     </div>

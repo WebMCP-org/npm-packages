@@ -17,21 +17,18 @@ const isExternal = href.startsWith('http');
 const showImage = Boolean(preview.image);
 ---
 
-{
-  mode === 'link' && (
-    <a
-      class:list={['hero-copy-link', `hero-copy-link--${variant}`]}
-      href={href}
-      id={`${popoverId}-trigger`}
-      target={isExternal ? '_blank' : undefined}
-      rel={isExternal ? 'noopener' : undefined}
-    >
-      {text}
-    </a>
-  )
-}
-{
-  mode === 'panel' && (
+{mode === 'link' && (
+  <a
+    class:list={['hero-copy-link', `hero-copy-link--${variant}`]}
+    href={href}
+    id={`${popoverId}-trigger`}
+    target={isExternal ? '_blank' : undefined}
+    rel={isExternal ? 'noopener' : undefined}
+  >
+    {text}
+  </a>
+)}
+{mode === 'panel' && (
   <div
     class:list={['hero-link-popover', `hero-copy-link--${variant}`]}
     id={popoverId}
@@ -130,12 +127,13 @@ const showImage = Boolean(preview.image);
       </span>
       <span class="hero-link-popover__footer">
         <span class="hero-link-popover__title">{preview.title}</span>
-        <span class="hero-link-popover__go" aria-hidden="true">{isExternal ? '↗' : '→'}</span>
+        <span class="hero-link-popover__go" aria-hidden="true">
+          {isExternal ? '↗' : '→'}
+        </span>
       </span>
     </a>
   </div>
-  )
-}
+)}
 
 <script>
   import { initHeroCopyPopovers } from '../lib/hero-copy-popover';
