@@ -43,8 +43,7 @@ function parseArgs(argv) {
   for (const raw of argv) {
     if (!raw) continue;
     if (raw.startsWith('--url=')) args.url = raw.slice('--url='.length);
-    else if (raw === '--url')
-      args.url = null; // expect next positional
+    else if (raw === '--url') args.url = null; // expect next positional
     else if (raw.startsWith('--mode=')) args.mode = raw.slice('--mode='.length);
     else if (raw === '--mode') args.mode = 'full';
     else if (raw.startsWith('--screenshot=')) args.screenshot = raw.slice('--screenshot='.length);
@@ -250,9 +249,15 @@ async function runSelectorEdgeCases(page) {
       <input name="repeated" value="Second name">
       <button id="quoted&quot;id">Quoted ID</button>`;
     document.body.append(fixture);
+    // "One" shares :nth-child(2) with the nested button, so only a host-anchored path is unique.
+    const host = document.createElement('div');
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.innerHTML =
+      '<section><i></i><button>Nested</button></section><button>One</button><button>Two</button>';
+    document.body.append(host);
 
     try {
-      return Array.from(fixture.children).flatMap((element, index) => {
+      const checks = Array.from(fixture.children).flatMap((element, index) => {
         const selector = window.SelectorGenerator.generateSelectors(element);
         const matches = document.querySelectorAll(selector.css);
         let xpathMatches = false;
@@ -272,8 +277,19 @@ async function runSelectorEdgeCases(page) {
           { name: `XPath selector ${index + 1}`, ok: xpathMatches, got: selector.xpath },
         ];
       });
+      for (const [index, element] of shadow.querySelectorAll('button').entries()) {
+        const { css } = window.SelectorGenerator.generateSelectors(element);
+        const matches = shadow.querySelectorAll(css);
+        checks.push({
+          name: `Unique shadow CSS selector ${index + 1}`,
+          ok: matches.length === 1 && matches[0] === element,
+          got: css,
+        });
+      }
+      return checks;
     } finally {
       fixture.remove();
+      host.remove();
     }
   });
 }

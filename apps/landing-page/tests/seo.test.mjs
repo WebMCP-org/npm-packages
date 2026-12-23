@@ -8,7 +8,14 @@ test('legacy and non-canonical paths permanently redirect in one hop', async () 
   const redirects = new Map([
     ['/about', '/about/'],
     ['/blog', '/blog/'],
+    ['/contact', '/contact/'],
+    ['/privacy', '/privacy/'],
+    ['/terms', '/terms/'],
+    ['/blog/mcp-b-introduction', '/blog/mcp-b-introduction/'],
+    ['/blog/webmcp-challenge', '/blog/webmcp-challenge/'],
     ['/blogs', '/blog/'],
+    ['/blogs/', '/blog/'],
+    ['/blogs/mcp-b-introduction/', '/blog/mcp-b-introduction/'],
     ['/blogs/mcp-b-introduction?from=legacy', '/blog/mcp-b-introduction/?from=legacy'],
   ]);
 
@@ -25,6 +32,8 @@ test('rendered pages expose canonical URLs and matching article metadata', async
     '/',
     '/about/',
     '/contact/',
+    '/privacy/',
+    '/terms/',
     '/blog/',
     '/blog/webmcp-challenge/',
     '/blog/mcp-b-introduction/',
@@ -34,7 +43,11 @@ test('rendered pages expose canonical URLs and matching article metadata', async
     const html = await response.text();
     const canonical = `https://mcp-b.ai${path}`;
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`), path);
-    assert.doesNotMatch(html, /href="\/blog(?:\/[^"/#?]+)?"/);
+    assert.ok(html.includes(`<meta property="og:url" content="${canonical}">`), path);
+    assert.doesNotMatch(
+      html,
+      /(?:href|action)="\/(?:about|blog|contact|terms|privacy)(?:\/[^"/#?]+)?"/
+    );
 
     const scripts = [
       ...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),

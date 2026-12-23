@@ -46,7 +46,7 @@ Once connected, your AI client can see and call tools from any open browser tab 
 
 1. `webmcp_list_sources` — see which tabs are connected
 2. `webmcp_list_tools` — see all available tools
-3. Call any tool directly by name (e.g., `create_issue`, `search_docs`)
+3. Call any tool directly by name (e.g., `create_issue`, `search_docs`), or through `webmcp_call_tool`
 
 Tools appear and disappear automatically as you open, reload, and close tabs.
 Tools that require MCP task execution are omitted, and multi-round `input_required` results return an error.
@@ -127,12 +127,13 @@ npx @mcp-b/webmcp-local-relay
 
 ### Exposed Tools
 
-The relay exposes three static management tools that are always available:
+The relay exposes four static management tools that are always available:
 
 | Tool                  | Description                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------- |
 | `webmcp_list_sources` | Lists connected browser tabs that publish tools, with tab metadata                  |
 | `webmcp_list_tools`   | Lists all relayed tools with source info                                            |
+| `webmcp_call_tool`    | Calls a relayed tool by name, for clients that don't refresh their tool list        |
 | `webmcp_open_page`    | Opens a URL, or in server mode refreshes a connected source page by matching origin |
 
 **Dynamic tools** are registered directly on the MCP server using the original tool name, sanitized to `[a-zA-Z0-9_]`. When tools from different tabs share a name, a short tab-ID suffix is appended for disambiguation:
@@ -203,6 +204,7 @@ npx @mcp-b/webmcp-local-relay --widget-origin https://myapp.com
 │        LocalRelayMcpServer           │
 │   webmcp_list_sources                │
 │   webmcp_list_tools                  │
+│   webmcp_call_tool                   │
 │   + dynamic tools from browser       │
 └──────────────────┬───────────────────┘
                    │ in process
@@ -213,16 +215,16 @@ npx @mcp-b/webmcp-local-relay --widget-origin https://myapp.com
                    │ WebSocket (ws://127.0.0.1:9333)
 ┌──────────────────▼───────────────────┐
 │        Widget iframe                 │
-│   embed.js injects widget.html       │
+│   Reads page tools + relay socket    │
 └──────────────────┬───────────────────┘
-                   │ postMessage
+                   │ same-origin access
 ┌──────────────────▼───────────────────┐
 │        Host page                     │
 │   WebMCP runtime + registered tools  │
 └──────────────────────────────────────┘
 ```
 
-**How it connects:** The embed script fetches the sibling `widget.html`, injects configuration, and loads it as a hidden blob iframe that inherits the host page origin. The iframe opens a WebSocket to the relay on `localhost`. Self-hosted copies must serve both `embed.js` and `widget.html`; cross-origin hosts must allow the widget fetch with CORS. The relay fails closed if that fetch fails.
+**How it connects:** The embed script fetches the sibling `widget.html`, injects configuration, and loads it as a hidden blob iframe that inherits the host page origin. The widget reads the host page's `document.modelContext` directly, so native WebMCP, the polyfill, and `@mcp-b/global` all work. `postMessage` is limited to reconnect and reload controls. The widget keeps a WebSocket to the relay on `localhost` for MCP traffic. Self-hosted copies must serve both `embed.js` and `widget.html`; cross-origin hosts must allow the widget fetch with CORS. The relay fails closed if that fetch fails.
 
 After a disconnect, the widget retries the last endpoint once after about `500ms`, then rescans the relay range after `10s`, `20s`, and `30s`. If no relay responds, it enters a dormant state and probes the configured or cached endpoint every two minutes; returning to the tab or sending `webmcp.connect` triggers immediate rediscovery.
 
@@ -233,19 +235,19 @@ After a disconnect, the widget retries the last endpoint once after about `500ms
 Supported page runtimes:
 
 1. `@mcp-b/global` (recommended for the complete MCP-B runtime)
-2. Current native Chrome with `document.modelContext.getTools()` and object-input `executeTool()`, which this relay requires to invoke tools
-3. `@mcp-b/webmcp-polyfill`
+2. Current native Chrome with `document.modelContext.getTools()` and object-input `executeTool()`
+3. `@w3c/webmcp-polyfill` or `@mcp-b/webmcp-polyfill`
 
 Runtime dispatch behavior in the browser embed/widget layer:
 
 - Uses asynchronous `document.modelContext.getTools()` and the exact returned
   descriptor with `executeTool()` and object input, as defined by the current
-  upstream API.
+  WebMCP draft.
 - Refreshes the descriptor before every invocation so Chrome never receives a
   stale registration object.
-- Relays the page's own tools plus tools registered by same-origin descendant
-  frames. When names collide, the page's own tool wins and the embed logs one
-  warning per name.
+- Relays the host page's tools plus tools registered by other same-origin
+  frames. When names collide, the host page's own tool wins and the widget logs
+  one warning per name.
 - Converts only results that parse to a JSON object into structured content.
   A JSON string arrives as its content; any other result, such as `10.50`,
   keeps its original text.
@@ -266,13 +268,14 @@ For Chromium/Chrome Canary native preview testing:
 
 ### Troubleshooting
 
-| Problem                  | Fix                                                                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `No sources connected`   | Ensure the page loaded `embed.js` and the relay process is running                                                                 |
-| `No tools listed`        | Ensure tools are registered on the page. The embed listens for changes and polls every two seconds, so load order does not matter. |
-| `Tool not found`         | Tab reloaded or disconnected — call `webmcp_list_tools` again to refresh                                                           |
-| Connection blocked       | Verify `--widget-origin` matches your host page's origin (e.g., `https://myapp.com`), and relay port matches `data-relay-port`     |
-| `Host response timeout:` | The host page exceeded its timeout (default 60s). Raise `data-request-timeout` and keep CLI `--invoke-timeout` slightly higher     |
+| Problem                    | Fix                                                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `No sources connected`     | Ensure the page loaded `embed.js` and the relay process is running                                                                            |
+| `No tools listed`          | Ensure tools are registered on the page's WebMCP runtime. If tools register after load, confirm your runtime emits the `toolchange` event     |
+| `Tool not found`           | Tab reloaded or disconnected — call `webmcp_list_tools` again to refresh                                                                      |
+| New page tool missing      | Your client doesn't refresh its tool list on `tools/list_changed`. Find the tool with `webmcp_list_tools` and call it with `webmcp_call_tool` |
+| Connection blocked         | Verify `--widget-origin` matches your host page's origin (e.g., `https://myapp.com`), and relay port matches `data-relay-port`                |
+| `Tool execution timed out` | A page tool exceeded the timeout (default 60s). Raise `data-request-timeout` and keep CLI `--invoke-timeout` slightly higher                  |
 
 ---
 
@@ -291,7 +294,7 @@ src/
 ├── schemas.ts                  Browser <-> relay protocol schemas
 ├── browser/embed.ts            Script-tag loader for website owners
 ├── browser/widget.ts           Widget IIFE entry point (calls startWidgetRuntime)
-├── browser/widgetRuntime.ts    Hidden iframe bridge runtime
+├── browser/widgetRuntime.ts    Iframe discovery, execution, and relay runtime
 ├── browser/shared.ts           Shared browser-side utilities
 └── index.ts                    Public API exports
 ```

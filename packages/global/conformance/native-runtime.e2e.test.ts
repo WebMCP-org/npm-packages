@@ -16,7 +16,7 @@ function uniqueToolName(prefix: string): string {
   return `${prefix}_${String(Date.now())}_${String(Math.random()).slice(2)}`;
 }
 
-async function listNativeTools(): Promise<WebMCP.RegisteredTool[]> {
+async function listNativeTools(): Promise<WebMCP.Tool[]> {
   return requireNativeModelContext().getTools();
 }
 
@@ -137,5 +137,6 @@ describe('Native WebMCP conformance', () => {
 
 runDeclarativeFormConformanceSuite({
   suiteName: 'Native declarative conformance (Chrome)',
+  errorNames: { cancelled: 'AbortError', invalidInput: 'DataError' },
   // Native Chromium keeps a pending declarative execution alive after its form is removed.
 });

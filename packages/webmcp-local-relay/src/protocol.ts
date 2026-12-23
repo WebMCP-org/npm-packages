@@ -12,6 +12,8 @@ import { z } from 'zod/v4';
  */
 export const NormalizedToolSchema = ToolSchema.extend({
   name: ToolSchema.shape.name.min(1),
+  // Loose, so WebMCP hints MCP does not define (untrustedContentHint, consequentialHint) survive.
+  annotations: ToolAnnotationsSchema.loose().optional(),
 });
 
 /**
@@ -30,7 +32,12 @@ export const DEFAULT_TOOL_INPUT_SCHEMA: Tool['inputSchema'] = {
 
 /** SDK tool schema with a browser-compatible default input schema. */
 export const InboundToolSchema = NormalizedToolSchema.extend({
-  inputSchema: NormalizedToolSchema.shape.inputSchema.optional(),
+  // WebMCP accepts any JSON object as an input schema; MCP requires `type: 'object'`.
+  inputSchema: z
+    .looseObject({})
+    .transform((schema) => ({ type: 'object', ...schema }))
+    .pipe(NormalizedToolSchema.shape.inputSchema)
+    .optional(),
 });
 
 /**

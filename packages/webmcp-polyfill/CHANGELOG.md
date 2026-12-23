@@ -1,5 +1,85 @@
 # @mcp-b/webmcp-polyfill
 
+## 7.1.2
+
+### Patch Changes
+
+- 8a69507: A declarative form whose `toolname` was taken by a `registerTool()` tool now registers after any
+  later change to the form, once the name is free.
+
+## 7.1.1
+
+### Patch Changes
+
+- 43ea029: Update `@w3c/webmcp-polyfill` to 0.2.2. `registerTool()` now rejects a description that is only
+  ASCII whitespace with `InvalidStateError`, as it does an empty one. A schema or `executeTool()`
+  input whose `toJSON()` returns a JSON primitive now rejects with `TypeError`.
+
+  A declarative form whose `toolname` was already taken now registers after any later change to the
+  form, once the name is free.
+
+## 7.1.0
+
+### Minor Changes
+
+- 3921f78: Update `@w3c/webmcp-polyfill` and `webmcp-types` to 0.2.1 for the draft's
+  `modelContext.waitForToolsUntil(promise)`. `BrowserMcpServer` forwards it to the underlying
+  context.
+
+## 7.0.0
+
+### Major Changes
+
+- 81f55db: Follow the WebMCP draft's `Tool` interface
+  ([webmachinelearning/webmcp#348](https://github.com/webmachinelearning/webmcp/pull/348)) by
+  updating `@w3c/webmcp-polyfill` and `webmcp-types` to 0.2.0. On Chrome 160, MCP-B mirrors native
+  tools again.
+
+  Breaking changes from the draft, for pages that use the polyfill:
+
+  - `getTools()` returns `Tool` objects. `executeTool()` rejects any other object, including a
+    spread copy, with `TypeError`.
+  - A `Tool` identifies one registration. After that registration is removed, executing the `Tool`
+    rejects with `NotFoundError`, even if another tool has its name. Call `getTools()` again.
+  - `tool.window` is now `tool.source`, and it is null once the document is gone.
+  - An absent `inputSchema`, `outputSchema`, or `annotations` is null instead of undefined.
+  - Failed executions reject with the draft's `OperationError`, `DataError`, `NotFoundError`, or
+    `InvalidStateError` instead of `UnknownError`.
+
+  Declarative tools no longer fire `toolactivated` and `toolcancel` themselves, because the
+  official polyfill now fires both for every tool.
+
+## 6.2.0
+
+## 6.1.0
+
+### Minor Changes
+
+- 463e3d4: `@mcp-b/webmcp-polyfill` and `@mcp-b/webmcp-types` are deprecated. Use the official
+  `@w3c/webmcp-polyfill` and `webmcp-types` packages instead.
+
+  `@mcp-b/webmcp-polyfill` now depends on `@w3c/webmcp-polyfill` instead of bundling a copy of
+  its source. It still adds declarative tools until the official polyfill ships them. Runtime
+  behavior is unchanged.
+
+### Patch Changes
+
+- 463e3d4: Update `webmcp-types` to 0.1.10, the version `@w3c/webmcp-polyfill` resolves. It adds
+  `ontoolactivated` and `ontoolcancel` to `ModelContext`, so an object you type as `ModelContext`
+  yourself now needs both.
+
+## 6.0.3
+
+### Patch Changes
+
+- d1c3454: A declarative form that lost a name to an earlier form no longer takes the name over when its
+  attributes change. The registered form keeps the tool until it is removed or renamed, matching
+  Chrome and the WebMCP WPT.
+
+## 6.0.2
+
+## 6.0.1
+
 ## 6.0.0
 
 ### Major Changes
@@ -296,9 +376,7 @@
   ```ts
   const modelContext = document.modelContext || navigator.modelContext;
   if (modelContext) {
-    modelContext.registerTool({
-      /* ... */
-    });
+    modelContext.registerTool({/* ... */});
   }
   ```
 

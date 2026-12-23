@@ -1,5 +1,32 @@
 # @mcp-b/transports
 
+## 7.1.2
+
+## 7.1.1
+
+## 7.1.0
+
+### Patch Changes
+
+- 9471c84: Update the MCP SDK to 2.5.0.
+
+## 7.0.0
+
+## 6.2.0
+
+## 6.1.0
+
+### Minor Changes
+
+- 17852d4: Update the MCP TypeScript SDK (`@modelcontextprotocol/client`, `core` and `server`) to 2.4.0
+  and Zod to 4.6.7. Every package now depends on the same SDK version.
+
+## 6.0.3
+
+## 6.0.2
+
+## 6.0.1
+
 ## 6.0.0
 
 ### Patch Changes

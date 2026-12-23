@@ -151,7 +151,8 @@ test.describe('Runtime Contract - Browser API Caller', () => {
           inputSchemaIsObject:
             inputSchema !== null && typeof inputSchema === 'object' && !Array.isArray(inputSchema),
           origin: sumTool.origin,
-          hasWindow: sumTool.window === window,
+          // Chrome before 160 reports `window` instead of `source`.
+          hasSource: (sumTool.source ?? sumTool.window) === window,
         },
         execution,
       };
@@ -162,7 +163,7 @@ test.describe('Runtime Contract - Browser API Caller', () => {
       name: 'sum',
       inputSchemaIsObject: true,
       origin: expect.any(String),
-      hasWindow: true,
+      hasSource: true,
     });
     expect(result.execution).toContain('sum:11');
   });
@@ -244,7 +245,7 @@ test.describe('Runtime Contract - Browser API Caller', () => {
 
     const errorMessage = await executeNativeToolError(page, 'always_fail', { reason: 'native' });
     // Native Chrome normalizes thrown tool errors into a generic failure string.
-    expect(errorMessage).toMatch(/always_fail:native|invocation failed/i);
+    expect(errorMessage).toMatch(/always_fail:native|invocation failed|Tool execution failed/i);
 
     await expect
       .poll(async () => await readInvocations(page))

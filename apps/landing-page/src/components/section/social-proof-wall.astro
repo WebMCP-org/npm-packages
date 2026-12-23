@@ -3,10 +3,7 @@ import { siteConfig } from '@/lib/config';
 
 const { socialProof } = siteConfig;
 const split = Math.ceil(socialProof.items.length / 2);
-const shiftedItems = [
-  ...socialProof.items.slice(split),
-  ...socialProof.items.slice(0, split),
-];
+const shiftedItems = [...socialProof.items.slice(split), ...socialProof.items.slice(0, split)];
 const rows = [
   [...socialProof.items, ...socialProof.items],
   [...shiftedItems, ...shiftedItems],
@@ -19,38 +16,36 @@ const rows = [
     data-social-proof-wall
     aria-label="Selected WebMCP coverage and conversations"
   >
-    {
-      rows.map((row, rowIndex) => (
-        <div
-          class="social-proof__track"
-          data-social-proof-track={rowIndex + 1}
-          data-count={socialProof.items.length}
-        >
-          {row.map((item, itemIndex) => {
-            const isDuplicate = rowIndex > 0 || itemIndex >= socialProof.items.length;
+    {rows.map((row, rowIndex) => (
+      <div
+        class="social-proof__track"
+        data-social-proof-track={rowIndex + 1}
+        data-count={socialProof.items.length}
+      >
+        {row.map((item, itemIndex) => {
+          const isDuplicate = rowIndex > 0 || itemIndex >= socialProof.items.length;
 
-            return (
-              <a
-                class="social-proof__tile"
-                href={item.href}
-                target="_blank"
-                rel="noreferrer"
-                aria-hidden={isDuplicate ? 'true' : undefined}
-                tabindex={isDuplicate ? -1 : undefined}
-                style={`--proof-image: url("${item.image}"); --proof-image-size: ${item.backgroundSize ?? 'cover'};`}
-              >
-                <span class="social-proof__tile-inner">
-                  <span class="social-proof__work">{item.work}</span>
-                  <span class="social-proof__meta">
-                    <b>{item.client}</b>&nbsp;&middot;&nbsp;{item.sector}
-                  </span>
+          return (
+            <a
+              class="social-proof__tile"
+              href={item.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-hidden={isDuplicate ? 'true' : undefined}
+              tabindex={isDuplicate ? -1 : undefined}
+              style={`--proof-image: url("${item.image}"); --proof-image-size: ${item.backgroundSize ?? 'cover'};`}
+            >
+              <span class="social-proof__tile-inner">
+                <span class="social-proof__work">{item.work}</span>
+                <span class="social-proof__meta">
+                  <b>{item.client}</b>&nbsp;&middot;&nbsp;{item.sector}
                 </span>
-              </a>
-            );
-          })}
-        </div>
-      ))
-    }
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    ))}
   </div>
 </section>
 
@@ -373,8 +368,8 @@ const rows = [
       z-index: 2;
       border-color: var(--sigvelo-public-rule-strong);
       text-decoration: none;
-      transform: translate3d(0, -0.625rem, 1.75rem) rotateX(4deg) rotateY(-6deg)
-        skewX(-9deg) scale(1.035);
+      transform: translate3d(0, -0.625rem, 1.75rem) rotateX(4deg) rotateY(-6deg) skewX(-9deg)
+        scale(1.035);
     }
 
     .social-proof__tile:hover::before {

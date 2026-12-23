@@ -1,5 +1,28 @@
 # @mcp-b/smart-dom-reader
 
+## 7.1.2
+
+### Patch Changes
+
+- 6e3922d: CSS selectors for elements inside a shadow root are now unique within that shadow root. Elements
+  directly under the root no longer share one selector.
+
+## 7.1.1
+
+## 7.1.0
+
+## 7.0.0
+
+## 6.2.0
+
+## 6.1.0
+
+## 6.0.3
+
+## 6.0.2
+
+## 6.0.1
+
 ## 6.0.0
 
 ### Major Changes

@@ -97,6 +97,11 @@ interface NativeBackfilledTool {
   fingerprint: string;
 }
 
+/** The window that registered `tool`, or null once it is gone. Chrome before 160 calls it `window`. */
+function toolSource(tool: RegisteredTool): Window | null {
+  return tool.source ?? tool.window ?? null;
+}
+
 function parseNativeToolResult(serialized: string): CallToolResult | WebMcpToolObjectInput {
   let result: unknown;
   try {
@@ -322,6 +327,7 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
     if (tool.title !== undefined) item.title = tool.title;
     if (tool.outputSchema !== undefined) item.outputSchema = structuredClone(tool.outputSchema);
     if (tool.annotations) item.annotations = tool.annotations;
+    if (tool._meta !== undefined) item._meta = structuredClone(tool._meta);
 
     const config: Omit<Parameters<McpServer['registerTool']>[1], 'inputSchema' | 'outputSchema'> & {
       inputSchema?: ReturnType<typeof toMcpInputSchema>;
@@ -330,6 +336,8 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
       description: tool.description,
     };
     if (item.outputSchema !== undefined) config.outputSchema = fromJsonSchema(item.outputSchema);
+    // One detached copy serves both: listTools() clones `item` again before returning it.
+    if (item._meta !== undefined) config._meta = item._meta;
     if (tool.title !== undefined) config.title = tool.title;
     if (tool.annotations) {
       const { untrustedContentHint: _untrustedContentHint, ...annotations } = tool.annotations;
@@ -386,8 +394,15 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
     const normalized = normalizeInputSchema(tool.inputSchema);
     options.signal?.throwIfAborted();
     const callback = tool.execute;
-    const execute: ModelContextTool<WebMcpToolInput>['execute'] = (args, options) =>
-      withAbortSignal(() => callback(args, options), options.signal);
+    const execute: ModelContextTool<WebMcpToolInput>['execute'] = (
+      args,
+      options: Partial<WebMCP.ToolExecuteCallbackOptions> | undefined
+    ) => {
+      // Native WebMCP before Chrome 155 passes no options; the callback then gets a signal
+      // that never aborts.
+      const signal = options?.signal ?? new AbortController().signal;
+      return withAbortSignal(() => callback(args, { ...options, signal }), signal);
+    };
     const controller = new AbortController();
     // An unparsable entry reaches the context, which rejects it with its own error.
     const exposedOrigins = options.exposedTo?.map((origin) => URL.parse(origin)?.origin ?? origin);
@@ -480,12 +495,13 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
     // into their source.
     const ownerWindow = this.ownerDocument?.defaultView;
     const tools = (await native.getTools()).filter((tool) => {
-      if (tool.window === ownerWindow) return true;
+      let frame = toolSource(tool);
+      if (!frame) return false;
+      if (frame === ownerWindow) return true;
       if (ownerWindow?.parent !== ownerWindow) return false;
-      let frame = tool.window;
       while (frame) {
         if (frame === ownerWindow) return true;
-        const parent = frame.parent;
+        const parent: Window = frame.parent;
         if (parent === frame) break;
         frame = parent;
       }
@@ -495,7 +511,7 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
     // A removal completes once this document no longer registers the name; a
     // descendant's same-named tool is mirrored afterwards.
     for (const name of this.removingNativeTools) {
-      if (!tools.some((tool) => tool.name === name && tool.window === ownerWindow)) {
+      if (!tools.some((tool) => tool.name === name && toolSource(tool) === ownerWindow)) {
         this.removingNativeTools.delete(name);
       }
     }
@@ -505,8 +521,17 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
       if (
         nextTools.has(tool.name) ||
         this.pendingTools.has(tool.name) ||
-        this.removingNativeTools.has(tool.name)
+        this.removingNativeTools.has(tool.name) ||
+        // This server's own registration already serves the name.
+        (this.tools.has(tool.name) && !this.nativeBackfilledTools.has(tool.name))
       ) {
+        continue;
+      }
+      // Native WebMCP before Chrome 155 reports schemas as JSON strings and takes string input.
+      if (typeof tool.inputSchema === 'string') {
+        console.warn(
+          `[BrowserMcpServer] Native tool "${tool.name}" was not exposed over MCP because this browser's WebMCP predates Chrome 155.`
+        );
         continue;
       }
       // Detach the schema from the page; a value that cannot cross JSON stays undefined.
@@ -542,7 +567,8 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
         } catch (error) {
           // Upstream fires no toolchange when a frame is removed, so a failed call
           // into a closed window is the first signal to drop its mirrors.
-          if (currentTool.window.closed) this.nativeToolChangeListener();
+          const source = toolSource(currentTool);
+          if (!source || source.closed) this.nativeToolChangeListener();
           throw error;
         }
       };
@@ -644,6 +670,12 @@ export class BrowserMcpServer extends EventTarget implements ModelContextWithExt
     if (this.closed) throw createInvalidStateError('BrowserMcpServer is closed');
     if (!this.native) throw createInvalidStateError('BrowserMcpServer has no WebMCP context');
     return this.native.executeTool(...args);
+  }
+
+  waitForToolsUntil(promise: Promise<unknown>): void {
+    if (this.closed) throw createInvalidStateError('BrowserMcpServer is closed');
+    if (!this.native) throw createInvalidStateError('BrowserMcpServer has no WebMCP context');
+    this.native.waitForToolsUntil(promise);
   }
 
   /**

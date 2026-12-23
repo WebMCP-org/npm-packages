@@ -46,7 +46,7 @@ test.describe('Chrome WebMCP native smoke', () => {
     expect(surface.hasMcpBExtensions).toBe(true);
   });
 
-  test('getTools returns valid RegisteredTool entries for every tool', async ({ page }) => {
+  test('getTools returns valid Tool objects for every tool', async ({ page }) => {
     const result = await page.evaluate(async () => {
       const context = window.__WEBMCP_RAW_DOCUMENT_MODEL_CONTEXT__;
       if (!context) throw new Error('Native document.modelContext is unavailable');
@@ -67,10 +67,12 @@ test.describe('Chrome WebMCP native smoke', () => {
         if (!isString(tool.origin)) {
           invalidEntries.push({ index, reason: 'origin' });
         }
-        if (!tool.window || tool.window.window !== tool.window) {
-          invalidEntries.push({ index, reason: 'window' });
+        // Chrome before 160 reports `window` instead of `source`.
+        const source = tool.source ?? tool.window;
+        if (!source || source.window !== source) {
+          invalidEntries.push({ index, reason: 'source' });
         }
-        if (tool.inputSchema !== undefined && !isJsonObject(tool.inputSchema)) {
+        if (tool.inputSchema !== null && !isJsonObject(tool.inputSchema)) {
           invalidEntries.push({ index, reason: 'inputSchema-type' });
         }
       });
@@ -129,7 +131,9 @@ test.describe('Chrome WebMCP native smoke', () => {
     expect(result.hasToolAfterUnregister).toBe(false);
   });
 
-  test('getTools omits inputSchema when registration omits it', async ({ page }) => {
+  // getTools() returns Tool objects (webmachinelearning/webmcp#348), whose inputSchema is null
+  // when absent.
+  test('getTools reports a null inputSchema when registration omits it', async ({ page }) => {
     const result = await page.evaluate(async () => {
       const context = window.__WEBMCP_RAW_DOCUMENT_MODEL_CONTEXT__;
       if (!context) throw new Error('Native document.modelContext is unavailable');
@@ -173,8 +177,8 @@ test.describe('Chrome WebMCP native smoke', () => {
           throw new Error('Registered tools are missing from getTools()');
         }
         return {
-          noSchemaIsUndefined: listedNoSchema.inputSchema === undefined,
-          undefinedSchemaIsUndefined: listedUndefinedSchema.inputSchema === undefined,
+          noSchemaIsNull: listedNoSchema.inputSchema === null,
+          undefinedSchemaIsNull: listedUndefinedSchema.inputSchema === null,
         };
       } finally {
         noSchemaController.abort();
@@ -182,8 +186,8 @@ test.describe('Chrome WebMCP native smoke', () => {
       }
     });
 
-    expect(result.noSchemaIsUndefined).toBe(true);
-    expect(result.undefinedSchemaIsUndefined).toBe(true);
+    expect(result.noSchemaIsNull).toBe(true);
+    expect(result.undefinedSchemaIsNull).toBe(true);
   });
 
   test('executeTool accepts a discovered tool descriptor and object inputs', async ({ page }) => {
@@ -282,7 +286,7 @@ test.describe('Chrome WebMCP native smoke', () => {
 
     expect(result.didThrow).toBe(true);
     expect(result.name).toBe('TypeError');
-    expect(result.message).toMatch(/input object|not an object/i);
+    expect(result.message).toMatch(/parameter 2 is not of type 'object'/);
   });
 
   test('executeTool rejects primitive inputs with TypeError', async ({ page }) => {
@@ -307,10 +311,10 @@ test.describe('Chrome WebMCP native smoke', () => {
 
     expect(result.didThrow).toBe(true);
     expect(result.name).toBe('TypeError');
-    expect(result.message).toMatch(/input object|not an object/i);
+    expect(result.message).toMatch(/parameter 2 is not of type 'object'/);
   });
 
-  test('executeTool rejects a stale registered descriptor with UnknownError', async ({ page }) => {
+  test('executeTool rejects a stale registered descriptor with NotFoundError', async ({ page }) => {
     const result = await page.evaluate(async () => {
       const context = window.__WEBMCP_RAW_DOCUMENT_MODEL_CONTEXT__;
       if (!context) throw new Error('Native document.modelContext is unavailable');
@@ -345,11 +349,11 @@ test.describe('Chrome WebMCP native smoke', () => {
     });
 
     expect(result.didThrow).toBe(true);
-    expect(result.name).toBe('UnknownError');
+    expect(result.name).toBe('NotFoundError');
     expect((result.message ?? '').length).toBeGreaterThan(0);
   });
 
-  test('executeTool maps thrown tool invocation failures to UnknownError', async ({ page }) => {
+  test('executeTool maps thrown tool invocation failures to OperationError', async ({ page }) => {
     const result = await page.evaluate(async () => {
       const context = window.__WEBMCP_RAW_DOCUMENT_MODEL_CONTEXT__;
       if (!context) throw new Error('Native document.modelContext is unavailable');
@@ -385,7 +389,7 @@ test.describe('Chrome WebMCP native smoke', () => {
     });
 
     expect(result.didThrow).toBe(true);
-    expect(result.name).toBe('UnknownError');
+    expect(result.name).toBe('OperationError');
     expect((result.message ?? '').length).toBeGreaterThan(0);
   });
 

@@ -1,5 +1,86 @@
 # @mcp-b/react-webmcp
 
+## 7.1.2
+
+### Patch Changes
+
+- usewebmcp@7.1.2
+- @mcp-b/webmcp-ts-sdk@7.1.2
+
+## 7.1.1
+
+### Patch Changes
+
+- Updated dependencies [43ea029]
+  - @mcp-b/webmcp-ts-sdk@7.1.1
+  - usewebmcp@7.1.1
+
+## 7.1.0
+
+### Patch Changes
+
+- 9471c84: Update the MCP SDK to 2.5.0.
+- Updated dependencies [9471c84]
+- Updated dependencies [9b3aa33]
+- Updated dependencies [3921f78]
+  - @mcp-b/webmcp-ts-sdk@7.1.0
+  - usewebmcp@7.1.0
+
+## 7.0.0
+
+### Patch Changes
+
+- Updated dependencies [81f55db]
+  - @mcp-b/webmcp-ts-sdk@7.0.0
+  - usewebmcp@7.0.0
+
+## 6.2.0
+
+### Minor Changes
+
+- f2e2de2: Publish a tool descriptor's `_meta` as the MCP tool's `_meta` in `tools/list`, so MCP Apps tools can link their UI with `_meta.ui.resourceUri` through `registerTool()` and `useWebMCP()`. Previously the field was silently dropped. It is not mirrored to the browser's model context, and a non-object `_meta` rejects with `TypeError`.
+
+### Patch Changes
+
+- Updated dependencies [f2e2de2]
+  - @mcp-b/webmcp-ts-sdk@6.2.0
+  - usewebmcp@6.2.0
+
+## 6.1.0
+
+### Minor Changes
+
+- 17852d4: Update the MCP TypeScript SDK (`@modelcontextprotocol/client`, `core` and `server`) to 2.4.0
+  and Zod to 4.6.7. Every package now depends on the same SDK version.
+
+### Patch Changes
+
+- Updated dependencies [17852d4]
+- Updated dependencies [463e3d4]
+  - @mcp-b/webmcp-ts-sdk@6.1.0
+  - usewebmcp@6.1.0
+
+## 6.0.3
+
+### Patch Changes
+
+- usewebmcp@6.0.3
+- @mcp-b/webmcp-ts-sdk@6.0.3
+
+## 6.0.2
+
+### Patch Changes
+
+- @mcp-b/webmcp-ts-sdk@6.0.2
+- usewebmcp@6.0.2
+
+## 6.0.1
+
+### Patch Changes
+
+- @mcp-b/webmcp-ts-sdk@6.0.1
+- usewebmcp@6.0.1
+
 ## 6.0.0
 
 ### Major Changes

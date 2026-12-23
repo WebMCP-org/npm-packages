@@ -5,6 +5,12 @@ interface DeclarativeFormConformanceOptions {
   suiteName: string;
   install?(): void | Promise<void>;
   cleanup?(): void | Promise<void>;
+  /**
+   * DOMException names for a cancelled call and for input the form rejects, which Chrome tells
+   * apart. The default is `OperationError` for both: a declarative tool is a callback to
+   * `@w3c/webmcp-polyfill`, which reports that name whenever a callback rejects.
+   */
+  errorNames?: { cancelled: string; invalidInput: string };
 }
 
 const FIXTURE_ATTRIBUTE = 'data-webmcp-declarative-conformance';
@@ -51,8 +57,8 @@ function onToolActivated(name: string, handler: () => void): void {
 
 async function waitForTool(
   name: string,
-  predicate: (tool: WebMCP.RegisteredTool) => boolean = () => true
-): Promise<WebMCP.RegisteredTool> {
+  predicate: (tool: WebMCP.Tool) => boolean = () => true
+): Promise<WebMCP.Tool> {
   for (let attempt = 0; attempt < 50; attempt += 1) {
     const tool = (await requireModelContext().getTools()).find(
       (candidate) => candidate.name === name
@@ -83,7 +89,7 @@ async function waitForCondition(
 
 // Chrome returns a string passed to respondWith() as plain text rather than JSON.
 async function executeTool(
-  tool: WebMCP.RegisteredTool,
+  tool: WebMCP.Tool,
   input: Parameters<WebMCP.ModelContext['executeTool']>[1]
 ): Promise<Awaited<ReturnType<WebMCP.ToolExecuteCallback>>> {
   const serialized = await requireModelContext().executeTool(tool, input);
@@ -102,6 +108,10 @@ export function runDeclarativeFormConformanceSuite(
   options: DeclarativeFormConformanceOptions
 ): void {
   describe(options.suiteName, () => {
+    const errorNames = options.errorNames ?? {
+      cancelled: 'OperationError',
+      invalidInput: 'OperationError',
+    };
     const toolNames = new Set<string>();
 
     /** Inserts `markup` in one step and returns the form that declares the generated tool name. */
@@ -114,6 +124,17 @@ export function runDeclarativeFormConformanceSuite(
       );
       if (!form) throw new Error(`Expected the ${name} declarative form fixture`);
       return { name, form };
+    }
+
+    // A rejected registration fires no toolchange, so wait for a later one to land first.
+    async function settleRegistrations() {
+      const { name, form } = declareForm(
+        'declarative_sentinel',
+        (toolName) =>
+          `<form ${FIXTURE_ATTRIBUTE} toolname="${toolName}" tooldescription="Sentinel"></form>`
+      );
+      await waitForTool(name);
+      form.remove();
     }
 
     beforeAll(async () => {
@@ -733,7 +754,7 @@ export function runDeclarativeFormConformanceSuite(
 
       await expect(
         Promise.race([execution, rejectAfter(200, 'timed out waiting for reset cancellation')])
-      ).rejects.toMatchObject({ name: 'UnknownError' });
+      ).rejects.toMatchObject({ name: errorNames.cancelled });
       expect(input.value).toBe('initial');
     });
 
@@ -796,10 +817,12 @@ export function runDeclarativeFormConformanceSuite(
         (await requireModelContext().getTools()).filter((tool) => tool.name === name)
       ).toHaveLength(1);
 
-      second.setAttribute('tooldescription', 'Second form promoted');
+      // A rejected duplicate retries when it changes but cannot take the name (WPT duplicate-tool-name).
+      second.setAttribute('tooldescription', 'Second form retried');
+      await settleRegistrations();
       expect(
-        await waitForTool(name, (tool) => tool.description === 'Second form promoted')
-      ).toMatchObject({ description: 'Second form promoted' });
+        (await requireModelContext().getTools()).filter((tool) => tool.name === name)
+      ).toMatchObject([{ description: 'First form' }]);
 
       first.setAttribute('tooltitle', 'Updated title');
       first.setAttribute('tooldescription', 'Updated form');
@@ -824,6 +847,13 @@ export function runDeclarativeFormConformanceSuite(
 
       first.remove();
       await waitForToolRemoval(name);
+      // Freeing the name does not retry the duplicate; any later mutation of its form does.
+      await settleRegistrations();
+      expect((await requireModelContext().getTools()).some((tool) => tool.name === name)).toBe(
+        false
+      );
+      second.append(document.createElement('div'));
+      expect(await waitForTool(name)).toMatchObject({ description: 'Second form retried' });
       second.setAttribute('tooldescription', 'Second form activated');
       expect(
         await waitForTool(name, (tool) => tool.description === 'Second form activated')
@@ -833,6 +863,40 @@ export function runDeclarativeFormConformanceSuite(
       await waitForToolRemoval(name);
       second.setAttribute('tooldescription', 'Restored form');
       expect(await waitForTool(name)).toMatchObject({ description: 'Restored form' });
+
+      second.insertAdjacentHTML(
+        'beforebegin',
+        `<form ${FIXTURE_ATTRIBUTE} toolname="${name}" tooldescription="Earlier duplicate"></form>`
+      );
+      await settleRegistrations();
+      expect(
+        (await requireModelContext().getTools()).filter((tool) => tool.name === name)
+      ).toMatchObject([{ description: 'Restored form' }]);
+    });
+
+    it('retries a form rejected by an imperative tool once the form mutates', async () => {
+      const { name, form } = declareForm(
+        'declarative_imperative_collision',
+        (toolName) => `<form ${FIXTURE_ATTRIBUTE} toolname="${toolName}"></form>`
+      );
+      const controller = new AbortController();
+      await requireModelContext().registerTool(
+        { name, description: 'Imperative tool', execute: () => 'imperative' },
+        { signal: controller.signal }
+      );
+      form.setAttribute('tooldescription', 'Rejected form');
+      await settleRegistrations();
+      expect(await waitForTool(name)).toMatchObject({ description: 'Imperative tool' });
+
+      // Freeing the name does not retry the form; any later mutation of it does.
+      controller.abort();
+      await waitForToolRemoval(name);
+      await settleRegistrations();
+      expect((await requireModelContext().getTools()).some((tool) => tool.name === name)).toBe(
+        false
+      );
+      form.append(document.createElement('div'));
+      expect(await waitForTool(name)).toMatchObject({ description: 'Rejected form' });
     });
 
     it('emits a tool change when toolautosubmit is added', async () => {
@@ -875,14 +939,14 @@ export function runDeclarativeFormConformanceSuite(
       const tool = await waitForTool(name);
 
       await expect(executeTool(tool, { query: 'changed', unknown: true })).rejects.toMatchObject({
-        name: 'UnknownError',
+        name: errorNames.invalidInput,
       });
       expect(query.value).toBe('original');
       expect(scope.value).toBe('local');
 
       await expect(executeTool(tool, { query: 'changed', scope: 'missing' })).rejects.toMatchObject(
         {
-          name: 'UnknownError',
+          name: errorNames.invalidInput,
         }
       );
       expect(query.value).toBe('original');

@@ -1,5 +1,124 @@
 # @mcp-b/global
 
+## 7.1.2
+
+### Patch Changes
+
+- 8a69507: A declarative form whose `toolname` was taken by a `registerTool()` tool now registers after any
+  later change to the form, once the name is free.
+- Updated dependencies [8a69507]
+  - @mcp-b/webmcp-polyfill@7.1.2
+  - @mcp-b/webmcp-ts-sdk@7.1.2
+  - @mcp-b/transports@7.1.2
+
+## 7.1.1
+
+### Patch Changes
+
+- 43ea029: Update `@w3c/webmcp-polyfill` to 0.2.2. `registerTool()` now rejects a description that is only
+  ASCII whitespace with `InvalidStateError`, as it does an empty one. A schema or `executeTool()`
+  input whose `toJSON()` returns a JSON primitive now rejects with `TypeError`.
+
+  A declarative form whose `toolname` was already taken now registers after any later change to the
+  form, once the name is free.
+
+- Updated dependencies [43ea029]
+  - @mcp-b/webmcp-polyfill@7.1.1
+  - @mcp-b/webmcp-ts-sdk@7.1.1
+  - @mcp-b/transports@7.1.1
+
+## 7.1.0
+
+### Patch Changes
+
+- 9471c84: Update the MCP SDK to 2.5.0.
+- Updated dependencies [9471c84]
+- Updated dependencies [9b3aa33]
+- Updated dependencies [3921f78]
+  - @mcp-b/webmcp-ts-sdk@7.1.0
+  - @mcp-b/transports@7.1.0
+  - @mcp-b/webmcp-polyfill@7.1.0
+
+## 7.0.0
+
+### Major Changes
+
+- 81f55db: Follow the WebMCP draft's `Tool` interface
+  ([webmachinelearning/webmcp#348](https://github.com/webmachinelearning/webmcp/pull/348)) by
+  updating `@w3c/webmcp-polyfill` and `webmcp-types` to 0.2.0. On Chrome 160, MCP-B mirrors native
+  tools again.
+
+  Breaking changes from the draft, for pages that use the polyfill:
+
+  - `getTools()` returns `Tool` objects. `executeTool()` rejects any other object, including a
+    spread copy, with `TypeError`.
+  - A `Tool` identifies one registration. After that registration is removed, executing the `Tool`
+    rejects with `NotFoundError`, even if another tool has its name. Call `getTools()` again.
+  - `tool.window` is now `tool.source`, and it is null once the document is gone.
+  - An absent `inputSchema`, `outputSchema`, or `annotations` is null instead of undefined.
+  - Failed executions reject with the draft's `OperationError`, `DataError`, `NotFoundError`, or
+    `InvalidStateError` instead of `UnknownError`.
+
+  Declarative tools no longer fire `toolactivated` and `toolcancel` themselves, because the
+  official polyfill now fires both for every tool.
+
+### Patch Changes
+
+- Updated dependencies [81f55db]
+  - @mcp-b/webmcp-polyfill@7.0.0
+  - @mcp-b/webmcp-ts-sdk@7.0.0
+  - @mcp-b/transports@7.0.0
+
+## 6.2.0
+
+### Patch Changes
+
+- Updated dependencies [f2e2de2]
+  - @mcp-b/webmcp-ts-sdk@6.2.0
+  - @mcp-b/webmcp-polyfill@6.2.0
+  - @mcp-b/transports@6.2.0
+
+## 6.1.0
+
+### Minor Changes
+
+- 17852d4: Update the MCP TypeScript SDK (`@modelcontextprotocol/client`, `core` and `server`) to 2.4.0
+  and Zod to 4.6.7. Every package now depends on the same SDK version.
+
+### Patch Changes
+
+- Updated dependencies [463e3d4]
+- Updated dependencies [17852d4]
+- Updated dependencies [463e3d4]
+  - @mcp-b/webmcp-polyfill@6.1.0
+  - @mcp-b/transports@6.1.0
+  - @mcp-b/webmcp-ts-sdk@6.1.0
+
+## 6.0.3
+
+### Patch Changes
+
+- Updated dependencies [d1c3454]
+  - @mcp-b/webmcp-polyfill@6.0.3
+  - @mcp-b/webmcp-ts-sdk@6.0.3
+  - @mcp-b/transports@6.0.3
+
+## 6.0.2
+
+### Patch Changes
+
+- @mcp-b/webmcp-polyfill@6.0.2
+- @mcp-b/webmcp-ts-sdk@6.0.2
+- @mcp-b/transports@6.0.2
+
+## 6.0.1
+
+### Patch Changes
+
+- @mcp-b/webmcp-polyfill@6.0.1
+- @mcp-b/webmcp-ts-sdk@6.0.1
+- @mcp-b/transports@6.0.1
+
 ## 6.0.0
 
 ### Major Changes

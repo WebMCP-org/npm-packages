@@ -1,6 +1,6 @@
 var SmartDOMReaderBundle = (function (exports) {
   Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-  //#region src/content-detection.ts
+  // src/content-detection.ts
   var ContentDetection = class ContentDetection {
     /**
      * Find the main content area of a page
@@ -152,16 +152,16 @@ var SmartDOMReaderBundle = (function (exports) {
       };
     }
   };
-  //#endregion
-  //#region src/selectors.ts
+  // src/selectors.ts
   var SelectorGenerator = class SelectorGenerator {
     /**
      * Generate multiple selector strategies for an element
      */
     static generateSelectors(element) {
-      const doc = element.ownerDocument || document;
+      const tree = element.getRootNode();
+      const root = tree instanceof ShadowRoot ? tree : element.ownerDocument || document;
       const candidates = [];
-      if (element.id && SelectorGenerator.isUniqueId(element.id, doc))
+      if (element.id && SelectorGenerator.isUniqueId(element.id, root))
         candidates.push({
           type: 'id',
           value: `#${CSS.escape(element.id)}`,
@@ -173,7 +173,7 @@ var SmartDOMReaderBundle = (function (exports) {
         candidates.push({
           type: 'data-testid',
           value: v,
-          score: 90 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+          score: 90 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
         });
       }
       const role = element.getAttribute('role');
@@ -183,7 +183,7 @@ var SmartDOMReaderBundle = (function (exports) {
         candidates.push({
           type: 'role-aria',
           value: v,
-          score: 85 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+          score: 85 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
         });
       }
       const nameAttr = element.getAttribute('name');
@@ -192,10 +192,10 @@ var SmartDOMReaderBundle = (function (exports) {
         candidates.push({
           type: 'name',
           value: v,
-          score: 78 + (SelectorGenerator.isUniqueSelector(v, doc) ? 5 : 0),
+          score: 78 + (SelectorGenerator.isUniqueSelector(v, root) ? 5 : 0),
         });
       }
-      const pathCss = SelectorGenerator.generateCSSSelector(element, doc);
+      const pathCss = SelectorGenerator.generateCSSSelector(element, root);
       const structuralPenalty = (pathCss.match(/:nth-child\(/g) || []).length * 10;
       const classBonus = pathCss.includes('.') ? 8 : 0;
       const pathScore = Math.max(0, 70 + classBonus - structuralPenalty);
@@ -204,7 +204,7 @@ var SmartDOMReaderBundle = (function (exports) {
         value: pathCss,
         score: pathScore,
       });
-      const xpath = SelectorGenerator.generateXPath(element, doc);
+      const xpath = SelectorGenerator.generateXPath(element, root);
       candidates.push({
         type: 'xpath',
         value: xpath,
@@ -224,7 +224,7 @@ var SmartDOMReaderBundle = (function (exports) {
             (c) =>
               c.type !== 'xpath' &&
               c.type !== 'text' &&
-              SelectorGenerator.isUniqueSelector(c.value, doc, element)
+              SelectorGenerator.isUniqueSelector(c.value, root, element)
           )?.value || pathCss,
         xpath,
         candidates,
@@ -237,40 +237,40 @@ var SmartDOMReaderBundle = (function (exports) {
     /**
      * Generate a unique CSS selector for an element
      */
-    static generateCSSSelector(element, doc) {
-      if (element.id && SelectorGenerator.isUniqueId(element.id, doc))
+    static generateCSSSelector(element, root) {
+      if (element.id && SelectorGenerator.isUniqueId(element.id, root))
         return `#${CSS.escape(element.id)}`;
       const testId = SelectorGenerator.getDataTestId(element);
       if (testId) {
         const selector = `[${testId.name}="${CSS.escape(testId.value)}"]`;
-        if (SelectorGenerator.isUniqueSelector(selector, doc, element)) return selector;
+        if (SelectorGenerator.isUniqueSelector(selector, root, element)) return selector;
       }
       const path = [];
       let current = element;
       while (current && current.nodeType === Node.ELEMENT_NODE) {
         let selector = current.nodeName.toLowerCase();
-        if (current.id && SelectorGenerator.isUniqueId(current.id, doc)) {
+        if (current.id && SelectorGenerator.isUniqueId(current.id, root)) {
           selector = `#${CSS.escape(current.id)}`;
           path.unshift(selector);
           break;
         }
         const classes = SelectorGenerator.getMeaningfulClasses(current);
         if (classes.length > 0) selector += `.${classes.map((c) => CSS.escape(c)).join('.')}`;
-        const siblings = current.parentElement?.children;
-        if (siblings && siblings.length > 1) {
-          const index = Array.from(siblings).indexOf(current);
-          if (index > 0 || !SelectorGenerator.isUniqueSelector(selector, current.parentElement))
+        const parent = current.parentNode;
+        if (parent && parent.children.length > 1) {
+          const index = Array.from(parent.children).indexOf(current);
+          if (index > 0 || !SelectorGenerator.isUniqueSelector(selector, parent))
             selector += `:nth-child(${index + 1})`;
         }
         path.unshift(selector);
         current = current.parentElement;
       }
-      return SelectorGenerator.optimizePath(path, element, doc);
+      return SelectorGenerator.optimizePath(path, element, root);
     }
     /**
      * Generate XPath for an element
      */
-    static generateXPath(element, doc) {
+    static generateXPath(element, root) {
       const path = [];
       let current = element;
       while (current && current.nodeType === Node.ELEMENT_NODE) {
@@ -278,13 +278,13 @@ var SmartDOMReaderBundle = (function (exports) {
         if (
           current.id &&
           !current.id.includes('"') &&
-          SelectorGenerator.isUniqueId(current.id, doc)
+          SelectorGenerator.isUniqueId(current.id, root)
         ) {
           path.unshift(`*[@id="${current.id}"]`);
           break;
         }
         let xpath = tagName;
-        const siblings = current.parentElement?.children;
+        const siblings = current.parentNode?.children;
         if (siblings) {
           const sameTagSiblings = Array.from(siblings).filter(
             (s) => s.nodeName.toLowerCase() === tagName
@@ -319,10 +319,10 @@ var SmartDOMReaderBundle = (function (exports) {
       }
     }
     /**
-     * Check if an ID is unique in the document
+     * Check if an ID is unique in the element's tree
      */
-    static isUniqueId(id, doc) {
-      return doc.querySelectorAll(`#${CSS.escape(id)}`).length === 1;
+    static isUniqueId(id, root) {
+      return root.querySelectorAll(`#${CSS.escape(id)}`).length === 1;
     }
     /**
      * Check if a selector is unique within a container
@@ -358,15 +358,16 @@ var SmartDOMReaderBundle = (function (exports) {
     /**
      * Optimize the selector path by removing unnecessary parts
      */
-    static optimizePath(path, element, doc) {
+    static optimizePath(path, element, root) {
       for (let i = path.length - 1; i >= 0; i--) {
         const shortPath = path.slice(i).join(' > ');
         try {
-          const matches = doc.querySelectorAll(shortPath);
+          const matches = root.querySelectorAll(shortPath);
           if (matches.length === 1 && matches[0] === element) return shortPath;
         } catch {}
       }
-      return path.join(' > ');
+      const fullPath = path.join(' > ');
+      return root instanceof ShadowRoot ? `:host > ${fullPath}` : fullPath;
     }
     /**
      * Get a human-readable path description
@@ -393,8 +394,7 @@ var SmartDOMReaderBundle = (function (exports) {
       return path;
     }
   };
-  //#endregion
-  //#region src/traversal.ts
+  // src/traversal.ts
   var DOMTraversal = class DOMTraversal {
     /**
      * Check if a node is a Document.
@@ -683,8 +683,7 @@ var SmartDOMReaderBundle = (function (exports) {
       );
     }
   };
-  //#endregion
-  //#region src/smart-dom-reader.ts
+  // src/smart-dom-reader.ts
   /**
    * Smart DOM Reader - Full Extraction Approach
    *
@@ -980,8 +979,7 @@ var SmartDOMReaderBundle = (function (exports) {
       }).extract(element);
     }
   };
-  //#endregion
-  //#region src/markdown-formatter.ts
+  // src/markdown-formatter.ts
   function truncate(text, len) {
     const t = (text ?? '').trim();
     if (!len || t.length <= len) return t;
@@ -1247,8 +1245,7 @@ var SmartDOMReaderBundle = (function (exports) {
   function capitalize(s) {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
-  //#endregion
-  //#region src/progressive.ts
+  // src/progressive.ts
   var ProgressiveExtractor = class ProgressiveExtractor {
     /**
      * Step 1: Extract high-level structural overview
@@ -1537,8 +1534,7 @@ var SmartDOMReaderBundle = (function (exports) {
       return text;
     }
   };
-  //#endregion
-  //#region src/bundle-entry.ts
+  // src/bundle-entry.ts
   function resolveDocument(frameSelector) {
     if (!frameSelector) return document;
     const iframe = document.querySelector(frameSelector);
@@ -1652,7 +1648,6 @@ var SmartDOMReaderBundle = (function (exports) {
       return { error: error instanceof Error ? error.message : String(error) };
     }
   }
-  //#endregion
   exports.executeExtraction = executeExtraction;
   return exports;
 })({});

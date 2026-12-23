@@ -1,5 +1,42 @@
 # @mcp-b/smart-dom-reader-server
 
+## 7.1.2
+
+### Patch Changes
+
+- 6e3922d: CSS selectors for elements inside a shadow root are now unique within that shadow root. Elements
+  directly under the root no longer share one selector.
+
+## 7.1.1
+
+## 7.1.0
+
+### Patch Changes
+
+- 9471c84: Update the MCP SDK to 2.5.0.
+
+## 7.0.0
+
+## 6.2.0
+
+### Patch Changes
+
+- b265a07: Update dependencies that had known vulnerabilities: `ws` in `@mcp-b/webmcp-local-relay`, and
+  `tsx` and `playwright` in `@mcp-b/smart-dom-reader-server`.
+
+## 6.1.0
+
+### Minor Changes
+
+- 17852d4: Update the MCP TypeScript SDK (`@modelcontextprotocol/client`, `core` and `server`) to 2.4.0
+  and Zod to 4.6.7. Every package now depends on the same SDK version.
+
+## 6.0.3
+
+## 6.0.2
+
+## 6.0.1
+
 ## 6.0.0
 
 ### Patch Changes

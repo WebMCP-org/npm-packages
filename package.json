@@ -70,23 +70,34 @@
   "packageManager": "pnpm@10.14.0",
   "pnpm": {
     "overrides": {
+      "@anthropic-ai/mcpb@2.1.2>zod": "4.6.7",
+      "@mintlify/cli>sharp": "^0.35.5",
       "ajv@8": "^8.18.0",
       "basic-ftp": "^5.2.0",
+      "beasties@0.4.1": "^0.5.7",
       "brace-expansion@5": "^5.0.9",
       "diff": "^8.0.3",
+      "external-editor@3>tmp": "^0.2.6",
       "fast-uri@3.1.0": "^3.1.5",
+      "glob@13": "^14.0.6",
+      "glob@14": "^14.0.6",
       "hono": "^4.12.2",
       "immutable@5.1.4": "^5.1.8",
       "js-yaml@3": "^3.14.2",
       "js-yaml@4": "^4.3.1",
       "lodash": "^4.17.23",
-      "minimatch": "^10.2.3",
+      "minimatch": "^11.0.8",
       "nanoid@3.3.12": "^3.3.18",
+      "node-forge": "^1.4.4",
       "picomatch@4.0.3": "^4.0.4",
       "postcss@8.5.15": "^8.5.18",
       "rollup@4": "^4.59.0",
+      "semver@7.7.4": "^7.8.6",
+      "svelte@5": "^5.53.5",
       "svgo@4.0.1": "^4.0.2",
-      "svelte@5": "^5.53.5"
+      "svgo@4.1.0>css-select": "^7.0.0",
+      "svgo@4.1.0>css-what": "^8.1.0",
+      "tar": "^8.0.2"
     }
   }
 }

@@ -108,6 +108,8 @@ registerTool(
 
 Registers a WebMCP descriptor and its MCP representation. Registration succeeds only after the upstream context accepts the tool.
 
+A descriptor's `_meta` object is published as the MCP tool's `_meta` in `tools/list`, for example the `ui.resourceUri` that links an [MCP Apps](https://modelcontextprotocol.io/extensions/apps) tool to its UI resource. WebMCP has no such member, so it is not mirrored to the upstream context. A non-object `_meta` rejects with `TypeError`.
+
 | Option      | Type           | Description                                                 |
 | ----------- | -------------- | ----------------------------------------------------------- |
 | `signal`    | `AbortSignal?` | Removes the MCP registration and native mirror when aborted |
@@ -118,7 +120,7 @@ connected peer's origin appears in that list. `BrowserMcpServer` reads the origi
 from transports that report one, such as
 [`IframeChildTransport`](/packages/transports/reference#iframechildtransport).
 Restricted tools fail closed: they stay hidden before the first peer origin
-arrives, and on transports that never report one. The supplied WebMCP context also validates the origin list before the tool is published. The vendored polyfill rejects opaque origins and browser-specific extension schemes.
+arrives, and on transports that never report one. The supplied WebMCP context also validates the origin list before the tool is published. The polyfill rejects opaque origins and browser-specific extension schemes.
 
 `exposedTo` only narrows. The child transport's `allowedOrigins` still decides
 who may connect, and enforcement is the page's own JavaScript rather than the
@@ -133,7 +135,7 @@ Invalid descriptors, duplicate names, blocked Permissions Policy, and pre-aborte
 getTools(options?: ModelContextGetToolOptions): Promise<RegisteredTool[]>
 ```
 
-Delegates to `native.getTools(options)`. The supplied context owns discovery, frame access, and Permissions Policy checks.
+Delegates to `native.getTools(options)`. The supplied context owns discovery, frame access, and Permissions Policy checks. `RegisteredTool` is the `Tool` interface from `webmcp-types`.
 
 ### `executeTool(tool, input, options?)`
 
@@ -145,7 +147,7 @@ executeTool(
 ): Promise<string>
 ```
 
-Executes a descriptor returned by `getTools()` with an input object and returns the underlying context's result string: JSON for imperative tools, plain text for native declarative tools. The optional signal aborts the call.
+Executes a `Tool` returned by `getTools()` with an input object and returns the underlying context's result string: JSON for imperative tools, plain text for native declarative tools. A `Tool` whose registration is gone rejects with `NotFoundError`, even if another tool now has its name. The optional signal aborts the call.
 
 ### Lifecycle events
 
@@ -167,7 +169,7 @@ Narrows an installed `document.modelContext` without changing the package's glob
 listTools(): ToolListItem[]
 ```
 
-Returns a clone of the adapter's MCP-B tool metadata, including `outputSchema` when registered.
+Returns a clone of the adapter's MCP-B tool metadata, including `outputSchema` and `_meta` when registered.
 
 ### `syncNativeTools()`
 

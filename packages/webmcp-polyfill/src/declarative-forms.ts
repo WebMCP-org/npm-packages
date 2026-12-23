@@ -1,5 +1,4 @@
 import type { WebMCP } from 'webmcp-types';
-import { executionError } from './upstream/frames.js';
 
 type InputSchema = NonNullable<WebMCP.ModelContextTool['inputSchema']>;
 type WebMcpToolInput = Parameters<WebMCP.ToolExecuteCallback>[0];
@@ -37,6 +36,7 @@ interface DeclarativeRegistration {
   controller: AbortController;
   fingerprint: string;
   form: HTMLFormElement;
+  name: string;
   cancelPending?: (reason: ErrorOptions['cause']) => void;
 }
 
@@ -540,14 +540,11 @@ function findSubmitter(form: HTMLFormElement): Submitter | undefined {
   );
 }
 
-function lifecycleEvent(type: 'toolactivated' | 'toolcancel', toolName: string): Event {
-  const event = new Event(type);
-  Object.defineProperty(event, 'toolName', { enumerable: true, value: toolName });
-  return event;
+function executionError(): DOMException {
+  return new DOMException('Tool execution failed', 'OperationError');
 }
 
 function waitForSubmission(
-  context: WebMCP.ModelContext,
   registration: DeclarativeRegistration,
   definition: DeclarativeToolDefinition,
   submitter: Submitter | undefined,
@@ -589,10 +586,7 @@ function waitForSubmission(
       });
     };
     const onAbort = () => {
-      finish(() => {
-        context.dispatchEvent(lifecycleEvent('toolcancel', definition.name));
-        reject(signal.reason);
-      });
+      finish(() => reject(signal.reason));
     };
 
     activeSubmissions.set(form, {
@@ -622,19 +616,17 @@ function waitForSubmission(
 
     if (!definition.autosubmit) {
       submitter?.focus();
-      context.dispatchEvent(lifecycleEvent('toolactivated', definition.name));
       return;
     }
     try {
       requestFormSubmit(form, submitter);
-      context.dispatchEvent(lifecycleEvent('toolactivated', definition.name));
     } catch (error) {
       cancel(error);
     }
   });
 }
 
-/** Adds declarative tools until the vendored upstream implements them. */
+/** Adds declarative tools until upstream implements them. */
 export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext): void {
   const prototype = SubmitEvent.prototype;
   // Native support and earlier bundle installations already own these hooks.
@@ -663,6 +655,7 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
 
   const registrations = new Map<HTMLFormElement, DeclarativeRegistration>();
   const blockedDefinitions = new Map<HTMLFormElement, string>();
+  const reportedDefinitions = new WeakMap<HTMLFormElement, string>();
   const observers = new Map<Document | ShadowRoot, MutationObserver>();
   const onSubmit = (event: Event) => {
     if (
@@ -713,7 +706,18 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
     root.addEventListener('submit', onSubmit, true);
   }
 
-  function sync(): void {
+  function sync(records: readonly MutationRecord[] = []): void {
+    // Any mutation inside a rejected duplicate's form retries it, even one that leaves its
+    // definition unchanged; a name freed elsewhere does not (WPT duplicate-tool-name).
+    for (const { target } of records) {
+      for (
+        let node: Node | null = target;
+        node;
+        node = node instanceof ShadowRoot ? node.host : node.parentNode
+      ) {
+        if (node instanceof HTMLFormElement) blockedDefinitions.delete(node);
+      }
+    }
     observeRoot(document);
     for (const root of observers.keys()) {
       if (root instanceof ShadowRoot && !root.host.isConnected) {
@@ -749,8 +753,11 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
         blockedDefinitions.delete(form);
         const existingForm = selectedByName.get(definition.name);
         if (existingForm) {
-          // A duplicate name stays blocked until its definition changes, then takes over.
-          if (blockedFingerprint === undefined) {
+          // The form registered under a name keeps it; a duplicate stays blocked until its
+          // definition changes or its form mutates.
+          const holdsName = (candidate: HTMLFormElement) =>
+            registrations.get(candidate)?.name === definition.name;
+          if (!holdsName(form) || holdsName(existingForm)) {
             blockedDefinitions.set(form, fingerprint);
             continue;
           }
@@ -783,6 +790,7 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
         controller,
         fingerprint,
         form,
+        name: definition.name,
       };
       registrations.set(form, registration);
       void context
@@ -796,13 +804,7 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
               const submitter = findSubmitter(form);
               if (!definition.autosubmit && !submitter) throw executionError();
               fillForm(form, input);
-              return waitForSubmission(
-                context,
-                registration,
-                definition,
-                submitter,
-                options.signal
-              );
+              return waitForSubmission(registration, definition, submitter, options.signal);
             },
           },
           { signal: controller.signal }
@@ -813,6 +815,14 @@ export function installWebMCPDeclarativeExtensions(context: WebMCP.ModelContext)
           // form silently never becomes a tool, with no diagnostic in any channel.
           // Aborts are ordinary teardown, not a failure worth reporting.
           if (cause instanceof DOMException && cause.name === 'AbortError') return;
+          // Like a rejected duplicate, the form retries when it mutates or its definition changes.
+          if (registrations.get(form) === registration) {
+            registrations.delete(form);
+            blockedDefinitions.set(form, fingerprint);
+          }
+          // A retry that fails the same way is not reported again.
+          if (reportedDefinitions.get(form) === fingerprint) return;
+          reportedDefinitions.set(form, fingerprint);
           console.error(
             `[webmcp] declarative form tool "${definition.name}" was not registered:`,
             cause

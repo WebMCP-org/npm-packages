@@ -10,25 +10,26 @@ packages:
   - apps/*
 
 catalog:
-  '@modelcontextprotocol/client': 2.0.0
-  '@modelcontextprotocol/core': 2.0.0
-  '@modelcontextprotocol/server': 2.0.0
-  '@oxlint/plugins': 1.85.0
-  '@types/chrome': ^0.2.7
-  '@types/node': 22.20.1
-  '@types/react': ^19.2.18
-  '@types/react-dom': ^19.2.5
-  '@vitest/coverage-v8': 4.1.8
-  chrome-types: 0.1.440
-  oxlint: 1.85.0
-  playwright: ^1.62.1
-  react: ^19.2.8
-  react-dom: ^19.2.8
+  '@modelcontextprotocol/client': 2.5.0
+  '@modelcontextprotocol/core': 2.5.0
+  '@modelcontextprotocol/server': 2.5.0
+  '@oxlint/plugins': 1.98.0
+  '@types/chrome': ^0.3.10
+  '@types/node': 22.20.8
+  '@types/react': ^19.3.4
+  '@types/react-dom': ^19.3.0
+  '@vitest/browser-playwright': 5.1.2
+  '@vitest/coverage-v8': 5.1.2
+  chrome-types: 0.1.469
+  oxlint: 1.98.0
+  playwright: ^1.66.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
   typescript: ^5.8.3
-  vite: npm:@voidzero-dev/vite-plus-core@0.1.24
-  vite-plus: 0.1.24
-  vitest: npm:@voidzero-dev/vite-plus-test@0.1.24
-  zod: 4.4.3
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
+  vite-plus: 1.11.0
+  vitest: 5.1.2
+  zod: 4.6.7
 
 onlyBuiltDependencies:
   - '@parcel/watcher'

@@ -42,9 +42,8 @@ sequenceDiagram
 
 The [Community Group draft](https://webmachinelearning.github.io/webmcp/) owns
 the proposed JavaScript API. Chrome maintains the current [developer
-overview](https://developer.chrome.com/docs/ai/webmcp), [user journey
-guide](https://developer.chrome.com/docs/ai/webmcp/use-cases), and [WebMCP and
-MCP comparison](https://developer.chrome.com/docs/ai/webmcp/compare-mcp).
+overview](https://developer.chrome.com/docs/ai/webmcp) and [user journey
+guide](https://developer.chrome.com/docs/ai/webmcp/use-cases).
 
 The [WebMCP API sources](/reference/webmcp/standard-api) and
 [declarative API sources](/reference/webmcp/declarative-api) route
@@ -56,19 +55,22 @@ draft status, security, inspection, and testing resources.
 
 The [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) connects AI
 applications to external tools, data sources, and workflows through local or
-remote MCP servers. WebMCP solves a narrower browser problem: it lets the
-currently loaded page describe actions that an agent can discover and invoke.
+remote MCP servers. WebMCP lets the current page describe actions that an agent
+can discover and invoke.
 
-The two approaches complement each other. A bridge can publish WebMCP page
-tools to an MCP client while keeping execution, authorization checks, and user
-review in the browser. Chrome's [WebMCP and MCP
-comparison](https://developer.chrome.com/docs/ai/webmcp/compare-mcp) is the
-upstream reference for the distinction.
+For example, a page can register a tool to search its catalog. A local relay
+can make that tool available to an MCP client while the page handles the
+search. Chrome's [WebMCP and MCP comparison](https://developer.chrome.com/docs/ai/webmcp/compare-mcp)
+explains how the two work together.
 
 ## Where MCP-B fits
 
-MCP-B provides packages around the proposal, including a polyfill, React
-bindings, transports, iframe bridges, and a local relay. Bridges can make page
+The Community Group publishes the official polyfill,
+[`@w3c/webmcp-polyfill`](https://github.com/w3c-oss/webmcp-polyfill), and the
+[`webmcp-types`](https://github.com/webmachinelearning/webmcp-types) TypeScript
+declarations. MCP-B provides packages that connect pages to MCP, including the
+`@mcp-b/global` runtime, React bindings, transports, iframe bridges, and a local
+relay. Bridges can make page
 tools available to MCP clients, but the browser document remains the execution
 environment. MCP-B does not define the WebMCP proposal.
 
