@@ -7,18 +7,18 @@
     "dev": "ng serve"
   },
   "dependencies": {
-    "@angular/common": "^21.2.27",
-    "@angular/compiler": "^21.2.27",
-    "@angular/core": "^21.2.27",
-    "@angular/platform-browser": "^21.2.27",
+    "@angular/common": "^21.2.28",
+    "@angular/compiler": "^21.2.28",
+    "@angular/core": "^21.2.28",
+    "@angular/platform-browser": "^21.2.28",
     "@w3c/webmcp-polyfill": "^0.2.2",
     "rxjs": "^7.8.0",
     "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.33",
-    "@angular/cli": "^21.2.33",
-    "@angular/compiler-cli": "^21.2.27",
+    "@angular/build": "^21.2.34",
+    "@angular/cli": "^21.2.34",
+    "@angular/compiler-cli": "^21.2.28",
     "typescript": "~5.9.3"
   }
 }
