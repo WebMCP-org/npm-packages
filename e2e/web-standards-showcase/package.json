@@ -14,8 +14,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@radix-ui/react-collapsible": "^1.2.5",
-    "@radix-ui/react-slot": "^1.5.3",
+    "@radix-ui/react-collapsible": "^1.2.6",
+    "@radix-ui/react-slot": "^1.5.4",
     "@rjsf/core": "^6.11.1",
     "@rjsf/shadcn": "^6.11.1",
     "@rjsf/utils": "^6.11.1",
@@ -29,19 +29,19 @@
     "webmcp-types": "^0.2.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/vite-plugin": "^1.72.4",
     "@mcp-b/webmcp-local-relay": "workspace:*",
     "@modelcontextprotocol/server": "catalog:",
     "@tailwindcss/vite": "^4.3.4",
     "@types/node": "catalog:",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.4",
     "tw-animate-css": "^1.5.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "wrangler": "^4.175.0"
+    "wrangler": "^4.177.0"
   }
 }
