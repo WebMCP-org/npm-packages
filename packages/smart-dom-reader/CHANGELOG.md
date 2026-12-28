@@ -1,5 +1,7 @@
 # @mcp-b/smart-dom-reader
 
+## 7.1.3
+
 ## 7.1.2
 
 ### Patch Changes

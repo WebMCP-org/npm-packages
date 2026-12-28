@@ -1,5 +1,12 @@
 # @mcp-b/webmcp-ts-sdk
 
+## 7.1.3
+
+### Patch Changes
+
+- ee1a4bb: Preserve MCP tool results and error flags returned from same-origin iframes.
+  - @mcp-b/webmcp-polyfill@7.1.3
+
 ## 7.1.2
 
 ### Patch Changes
