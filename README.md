@@ -1,6 +1,6 @@
 <div align="center">
 
-# @mcp-b
+# MCP-B WebMCP packages
 
 **MCP bridge and tooling for the [Web Model Context API](https://webmachinelearning.github.io/webmcp/) (`document.modelContext`)**
 
@@ -33,9 +33,9 @@ document.modelContext
 └── .executeTool(tool, inputObject)  Execute a discovered tool
 ```
 
-The Community Group publishes the official [`@w3c/webmcp-polyfill`](https://github.com/w3c-oss/webmcp-polyfill) for browsers without native support and [`webmcp-types`](https://www.npmjs.com/package/webmcp-types) for TypeScript. MCP-b **bridges** that API to the full [Model Context Protocol](https://modelcontextprotocol.io/) — turning that tool source into a complete MCP server with prompts, resources, and browser transports.
+The Community Group publishes the official [`@w3c/webmcp-polyfill`](https://github.com/w3c-oss/webmcp-polyfill) for browsers without native support and [`webmcp-types`](https://www.npmjs.com/package/webmcp-types) for TypeScript. MCP-B **bridges** that API to the full [Model Context Protocol](https://modelcontextprotocol.io/) — turning that tool source into a complete MCP server with prompts, resources, and browser transports.
 
-> Built by [MCP-b](https://docs.mcp-b.ai). Not an official W3C or MCP project.
+> Built by [MCP-B](https://mcp-b.ai/) with [implementation guides and package documentation](https://docs.mcp-b.ai/). Not an official W3C or MCP project.
 
 ## Getting Started
 
