@@ -1,5 +1,14 @@
 # @mcp-b/global
 
+## 7.1.3
+
+### Patch Changes
+
+- Updated dependencies [ee1a4bb]
+  - @mcp-b/webmcp-ts-sdk@7.1.3
+  - @mcp-b/webmcp-polyfill@7.1.3
+  - @mcp-b/transports@7.1.3
+
 ## 7.1.2
 
 ### Patch Changes

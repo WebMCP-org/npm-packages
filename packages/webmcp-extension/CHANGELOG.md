@@ -1,5 +1,11 @@
 # @mcp-b/webmcp-extension
 
+## 7.1.3
+
+### Patch Changes
+
+- @mcp-b/transports@7.1.3
+
 ## 7.1.2
 
 ### Patch Changes
