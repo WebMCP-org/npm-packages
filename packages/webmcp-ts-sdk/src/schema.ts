@@ -27,7 +27,10 @@ function isJsonObjectRecord(value: unknown): value is WebMcpToolObjectInput {
   }
 
   const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
+  if (prototype === Object.prototype || prototype === null) return true;
+
+  // A same-origin iframe has its own Object.prototype.
+  return Object.getPrototypeOf(prototype) === null && Object.hasOwn(prototype, 'isPrototypeOf');
 }
 
 function isJsonValue(value: unknown, seen = new WeakSet<object>()): value is JsonValue {

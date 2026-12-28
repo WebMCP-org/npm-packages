@@ -34,6 +34,15 @@ describe('protocol response compatibility', () => {
     expect(normalizeToolResponse(response)).toBe(response);
   });
 
+  it('preserves protocol errors returned by a same-origin iframe', () => {
+    const { frameWindow } = createFrame();
+    const response = frameWindow.structuredClone({
+      content: [{ type: 'text', text: 'Not found' }],
+      isError: true,
+    });
+    expect(normalizeToolResponse(response)).toBe(response);
+  });
+
   it('normalizes objects outside the MCP content types as ordinary tool values', () => {
     const richText = {
       type: 'doc',
