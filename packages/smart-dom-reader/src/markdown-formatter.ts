@@ -16,6 +16,16 @@ export interface MarkdownFormatOptions {
 
 type PageMeta = { title?: string; url?: string };
 
+function sliceWithoutSplittingSurrogates(text: string, start: number, end: number): string {
+  const sliced = text.slice(start, end);
+  const startsInsidePair =
+    /[\uD800-\uDBFF]/.test(text.charAt(start - 1)) && /^[\uDC00-\uDFFF]/.test(sliced);
+  const endsInsidePair =
+    /[\uD800-\uDBFF]$/.test(sliced) &&
+    /[\uDC00-\uDFFF]/.test(text.charAt(start + sliced.length));
+  return sliced.slice(startsInsidePair ? 1 : 0, endsInsidePair ? -1 : undefined);
+}
+
 function truncate(text: string | undefined, len?: number): string {
   const t = (text ?? '').trim();
   if (!len || t.length <= len) return t;
@@ -40,10 +50,12 @@ function truncate(text: string | undefined, len?: number): string {
     const tailWindow = Math.max(12, len - head - 5);
     const start = Math.max(0, hit.i - Math.floor(tailWindow / 2));
     const end = Math.min(t.length, start + tailWindow);
-    return `${t.slice(0, head).trimEnd()} … ${t.slice(start, end).trim()}…`;
+    const prefix = sliceWithoutSplittingSurrogates(t, 0, head).trimEnd();
+    const suffix = sliceWithoutSplittingSurrogates(t, start, end).trim();
+    return `${prefix} … ${suffix}…`;
   }
   // Default: simple head truncation on word boundary
-  const slice = t.slice(0, len);
+  const slice = sliceWithoutSplittingSurrogates(t, 0, len);
   const lastSpace = slice.lastIndexOf(' ');
   return `${lastSpace > 32 ? slice.slice(0, lastSpace) : slice}…`;
 }
