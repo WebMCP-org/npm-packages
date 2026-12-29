@@ -57,3 +57,31 @@ describe('MarkdownFormatter.region', () => {
     expect(markdown).not.toContain('`#cancel`');
   });
 });
+
+describe('MarkdownFormatter truncation', () => {
+  it.each<[string, number, string]>([
+    ['ab😀😀😀cd😀😀ef', 3, 'ab…'],
+    ['ab😀x', 4, 'ab😀…'],
+    ['ab😀', 4, 'ab😀'],
+    ['abcdef', 3, 'abc…'],
+    ['abcdef', -1, 'abcde…'],
+    ['ab😀x', -2, 'ab…'],
+    ['abcdef', 0, 'abcdef'],
+    ['ab😀x', 1_000_000, 'ab😀x'],
+    [`${'a'.repeat(33)} ${'b'.repeat(20)}`, 40, `${'a'.repeat(33)}…`],
+    [`${'a'.repeat(6)}😀${'x'.repeat(7)} searchmore`, 12, 'aaaaaa … xxxxx search…'],
+    [`${'a'.repeat(13)}😀bbbb nextTAIL`, 12, 'aaaaaaa … bbbb nextTA…'],
+    [`${'a'.repeat(20)}nextX😀zz`, 12, 'aaaaaaa … aaaaaanextX…'],
+    [`${'a'.repeat(20)}nextXrest`, 12, 'aaaaaaa … aaaaaanextXr…'],
+  ])('keeps whole code points for %s with limit %i', (text, maxTextLength, expected) => {
+    const markdown = MarkdownFormatter.region(
+      {
+        ...result,
+        interactive: { ...result.interactive, buttons: [{ ...button('sample'), text }] },
+      },
+      { maxTextLength }
+    );
+
+    expect(markdown).toContain(`- BUTTON: ${expected} → \`#sample\` (click)`);
+  });
+});
